@@ -2,3 +2,6 @@
 	path = godot-cpp
 	url = https://github.com/godotengine/godot-cpp.git
 	branch = 4.3
+[submodule "Library/amfitrack_cpp_SDK"]
+	path = Library/amfitrack_cpp_SDK
+	url = https://github.com/Amfitech/amfitrack_cpp_SDK.git
