@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.17)
 if(CMAKE_C_COMPILER)
 endif()
 
-set(LIBNAME "EXTENSION-NAME") # "The name of the library"
+set(LIBNAME "gd-amfitrack") # "The name of the library"
 set(GODOT_PROJECT_DIR "project" CACHE STRING "The directory of a Godot project folder")
 
 # Make sure all the dependencies are satisfied
@@ -24,7 +24,13 @@ if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/godot-cpp/src")
         COMMAND_ERROR_IS_FATAL ANY
     )
 endif()
+
+set(GODOTCPP_API_VERSION "4.5" CACHE STRING
+        "Godot API version used to generate bindings"
+)
+
 add_subdirectory(godot-cpp SYSTEM)
+add_subdirectory("Library/amfitrack_cpp_SDK")
 
 # When compiling for emscripten, this toolchainhack needs to be included.
 # set(CMAKE_PROJECT_<project-name>_INCLUDE ${godot-cpp_SOURCE_DIR}/cmake/emsdkHack.cmake)
@@ -49,7 +55,12 @@ project(godot-cpp-template
     LANGUAGES CXX
 )
 
-add_library(${LIBNAME} SHARED)
+add_library(${LIBNAME} SHARED
+        src/example_class.cpp
+        src/example_class.h
+        src/register_types.h
+        src/register_types.cpp
+        src/Origin/amfi_track_origin.h)
 
 target_sources(${LIBNAME}
     PRIVATE
