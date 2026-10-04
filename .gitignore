@@ -51,3 +51,13 @@ compile_commands.json
 cmake-build*
 CMakeUserPresets.json
 /build
+
+
+# SCons outputs
+build/
+.sconsign.dblite
+compile_commands.json
+
+# GDExtension binaries
+bin/
+project/bin/

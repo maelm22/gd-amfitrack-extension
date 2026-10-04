@@ -99,11 +99,28 @@ env = SConscript(
 )
 
 # ---------------------------------------------------------------------------
+# Build diagnostics
+# ---------------------------------------------------------------------------
+
+print("Platform: {}".format(env["platform"]))
+print("Target: {}".format(env["target"]))
+print("Architecture: {}".format(env.get("arch", "unknown")))
+print("C compiler: {}".format(env.subst("$CC")))
+print("C++ compiler: {}".format(env.subst("$CXX")))
+
+# ---------------------------------------------------------------------------
 # C++20
 # ---------------------------------------------------------------------------
 
-if env["platform"] == "windows" and env.get("use_mingw", False) is False:
-    # MSVC
+cxx_command = os.path.basename(str(env.subst("$CXX"))).lower()
+using_msvc = cxx_command in [
+    "cl",
+    "cl.exe",
+    "clang-cl",
+    "clang-cl.exe",
+]
+
+if using_msvc:
     env.AppendUnique(
         CXXFLAGS=[
             "/std:c++20",
@@ -111,7 +128,6 @@ if env["platform"] == "windows" and env.get("use_mingw", False) is False:
         ]
     )
 else:
-    # GCC, Clang, MinGW and Apple Clang
     env.AppendUnique(
         CXXFLAGS=[
             "-std=c++20",
@@ -125,6 +141,7 @@ else:
 env.AppendUnique(
     CPPPATH=[
         "src",
+        os.path.join("src", "Origin"),
         amfitrack_dir,
         os.path.join(amfitrack_dir, "src"),
         os.path.join(amfitrack_dir, "lib", "amfiprotapi"),
@@ -144,16 +161,31 @@ env.AppendUnique(
 # GDExtension sources
 # ---------------------------------------------------------------------------
 
-sources = []
+extension_sources = []
+extension_sources += Glob("src/*.cpp")
+extension_sources += Glob("src/Origin/*.cpp")
 
-sources += Glob("src/*.cpp")
-sources += Glob("src/Origin/*.cpp")
+if not extension_sources:
+    print_error("No GDExtension source files were found under src/.")
+    sys.exit(1)
+
+origin_source = os.path.join(
+    "src",
+    "Origin",
+    "amfi_track_origin.cpp",
+)
+
+if not os.path.isfile(origin_source):
+    print_error(
+        "Missing required source file: {}".format(origin_source)
+    )
+    sys.exit(1)
 
 # ---------------------------------------------------------------------------
 # AMFITRACK SDK sources
 # ---------------------------------------------------------------------------
 
-sources += [
+amfitrack_sources = [
     os.path.join(amfitrack_dir, "Amfitrack.cpp"),
     os.path.join(
         amfitrack_dir,
@@ -203,6 +235,13 @@ sources += [
     ),
 ]
 
+for source_path in amfitrack_sources:
+    if not os.path.isfile(source_path):
+        print_error(
+            "Missing AMFITRACK source file: {}".format(source_path)
+        )
+        sys.exit(1)
+
 # ---------------------------------------------------------------------------
 # HIDAPI platform backend
 # ---------------------------------------------------------------------------
@@ -215,10 +254,16 @@ def find_first_existing(paths):
     return None
 
 
+hidapi_source = None
+
 if env["platform"] == "windows":
     hidapi_source = find_first_existing(
         [
-            os.path.join(hidapi_dir, "windows", "hid.c"),
+            os.path.join(
+                hidapi_dir,
+                "windows",
+                "hid.c",
+            ),
             os.path.join(
                 hidapi_dir,
                 "src",
@@ -228,15 +273,6 @@ if env["platform"] == "windows":
         ]
     )
 
-    if hidapi_source is None:
-        print_error(
-            "Could not locate the HIDAPI Windows backend."
-        )
-        sys.exit(1)
-
-    sources.append(hidapi_source)
-
-    # HIDAPI's Windows backend uses Windows configuration and HID APIs.
     env.AppendUnique(
         LIBS=[
             "setupapi",
@@ -244,7 +280,6 @@ if env["platform"] == "windows":
         ]
     )
 
-    # Suppress CRT deprecation warnings from third-party C code.
     env.AppendUnique(
         CPPDEFINES=[
             "_CRT_SECURE_NO_WARNINGS",
@@ -252,10 +287,13 @@ if env["platform"] == "windows":
     )
 
 elif env["platform"] == "linux":
-    # Use the Linux hidraw backend. It requires libudev development headers.
     hidapi_source = find_first_existing(
         [
-            os.path.join(hidapi_dir, "linux", "hid.c"),
+            os.path.join(
+                hidapi_dir,
+                "linux",
+                "hid.c",
+            ),
             os.path.join(
                 hidapi_dir,
                 "src",
@@ -265,14 +303,7 @@ elif env["platform"] == "linux":
         ]
     )
 
-    if hidapi_source is None:
-        print_error(
-            "Could not locate the HIDAPI Linux hidraw backend."
-        )
-        sys.exit(1)
-
-    sources.append(hidapi_source)
-
+    # Requires pkg-config and libudev development files in CI.
     env.ParseConfig(
         "pkg-config --cflags --libs libudev"
     )
@@ -280,7 +311,11 @@ elif env["platform"] == "linux":
 elif env["platform"] == "macos":
     hidapi_source = find_first_existing(
         [
-            os.path.join(hidapi_dir, "mac", "hid.c"),
+            os.path.join(
+                hidapi_dir,
+                "mac",
+                "hid.c",
+            ),
             os.path.join(
                 hidapi_dir,
                 "src",
@@ -289,14 +324,6 @@ elif env["platform"] == "macos":
             ),
         ]
     )
-
-    if hidapi_source is None:
-        print_error(
-            "Could not locate the HIDAPI macOS backend."
-        )
-        sys.exit(1)
-
-    sources.append(hidapi_source)
 
     env.AppendUnique(
         LINKFLAGS=[
@@ -316,6 +343,86 @@ else:
     )
     sys.exit(1)
 
+if hidapi_source is None:
+    print_error(
+        "Could not locate the HIDAPI backend for platform: "
+        "{}".format(env["platform"])
+    )
+    sys.exit(1)
+
+amfitrack_sources.append(hidapi_source)
+
+# ---------------------------------------------------------------------------
+# Compile project and third-party sources into build/, not the submodules
+# ---------------------------------------------------------------------------
+
+configuration_dir = "{}.{}.{}".format(
+    env["platform"],
+    env["target"],
+    env.get("arch", "unknown"),
+)
+
+object_root = os.path.join(
+    "build",
+    "obj",
+    configuration_dir,
+)
+
+
+def compile_shared_objects(source_paths, source_root, output_group):
+    objects = []
+
+    for source_entry in source_paths:
+        source_path = str(source_entry)
+        relative_source = os.path.relpath(
+            source_path,
+            source_root,
+        )
+
+        relative_without_extension = os.path.splitext(
+            relative_source
+        )[0]
+
+        object_target = os.path.join(
+            object_root,
+            output_group,
+            relative_without_extension,
+        )
+
+        objects += env.SharedObject(
+            target=object_target,
+            source=source_entry,
+        )
+
+    return objects
+
+
+extension_objects = compile_shared_objects(
+    extension_sources,
+    "src",
+    "extension",
+)
+
+amfitrack_objects = compile_shared_objects(
+    amfitrack_sources,
+    amfitrack_dir,
+    "amfitrack",
+)
+
+sources = []
+sources += extension_objects
+sources += amfitrack_objects
+
+print("GDExtension source files:")
+for source_entry in extension_sources:
+    print("  {}".format(source_entry))
+
+print("AMFITRACK/HIDAPI source files:")
+for source_entry in amfitrack_sources:
+    print("  {}".format(source_entry))
+
+print("Object output directory: {}".format(object_root))
+
 # ---------------------------------------------------------------------------
 # Documentation
 # ---------------------------------------------------------------------------
@@ -326,7 +433,19 @@ if env["target"] in ["editor", "template_debug"]:
             "src/gen/doc_data.gen.cpp",
             source=Glob("doc_classes/*.xml"),
         )
-        sources.append(doc_data)
+
+        # GodotCPPDocData may return one node or a list of nodes. Passing it
+        # directly to SharedObject lets SCons manage the generated dependency.
+        doc_object_target = os.path.join(
+            object_root,
+            "generated",
+            "doc_data.gen",
+        )
+
+        sources += env.SharedObject(
+            target=doc_object_target,
+            source=doc_data,
+        )
     except AttributeError:
         print(
             "Not including class reference because this "
@@ -351,11 +470,12 @@ lib_filename = "{}{}{}{}".format(
 )
 
 # ---------------------------------------------------------------------------
-# Build GDExtension
+# Build and install the GDExtension
 # ---------------------------------------------------------------------------
 
 library = env.SharedLibrary(
-    target="bin/{}/{}".format(
+    target=os.path.join(
+        "bin",
         env["platform"],
         lib_filename,
     ),
@@ -363,8 +483,9 @@ library = env.SharedLibrary(
 )
 
 copy = env.Install(
-    "{}/bin/{}/".format(
+    os.path.join(
         projectdir,
+        "bin",
         env["platform"],
     ),
     library,
