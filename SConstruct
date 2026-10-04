@@ -162,7 +162,7 @@ env.AppendUnique(
 # ---------------------------------------------------------------------------
 
 extension_sources = []
-extension_sources += Glob("src/*.cpp")
+extension_sources += Glob("src/*/*.cpp")
 extension_sources += Glob("src/Origin/*.cpp")
 
 if not extension_sources:

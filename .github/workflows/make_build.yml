@@ -1,7 +1,8 @@
-# For syntax, see https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
-# This workflow is triggered manually on the "Actions" tab on GitHub, and can be used to create releases.
+# This workflow is triggered manually from the Actions tab.
+# It builds the GDExtension for supported AMFITRACK desktop platforms.
 
-name: Make a GDExtension build for all supported platforms
+name: Build GDExtension for supported platforms
+
 on:
   workflow_dispatch:
 
@@ -9,96 +10,183 @@ jobs:
   build:
     strategy:
       fail-fast: false
+
       matrix:
-        # A build is made for every possible combination of parameters
-        # You can add or remove entries from the arrays of each parameter to customize which builds you want to run.
-        # See https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/running-variations-of-jobs-in-a-workflow
         target:
-          [
-            { platform: linux, arch: x86_64, os: ubuntu-22.04 },
-            { platform: linux, arch: x86_32, os: ubuntu-22.04 },
-            { platform: linux, arch: arm64, os: ubuntu-22.04-arm },
-            { platform: linux, arch: arm32, os: ubuntu-22.04-arm },
-            { platform: windows, arch: x86_64, os: windows-latest },
-            { platform: windows, arch: x86_32, os: windows-latest },
-            { platform: windows, arch: arm64, os: windows-latest },
-            { platform: macos, arch: universal, os: macos-latest },
-            { platform: android, arch: x86_64, os: ubuntu-22.04 },
-            { platform: android, arch: x86_32, os: ubuntu-22.04 },
-            { platform: android, arch: arm64, os: ubuntu-22.04 },
-            { platform: android, arch: arm32, os: ubuntu-22.04 },
-            { platform: ios, arch: arm64, os: macos-latest },
-            { platform: web, arch: wasm32, os: ubuntu-22.04 },
-          ]
-        target-type: [template_debug, template_release]
-        float-precision: [single]
+          - platform: linux
+            arch: x86_64
+            os: ubuntu-22.04
+
+          - platform: windows
+            arch: x86_64
+            os: windows-latest
+
+          - platform: windows
+            arch: x86_32
+            os: windows-latest
+
+          - platform: macos
+            arch: universal
+            os: macos-latest
+
+        target-type:
+          - template_debug
+          - template_release
+
+        float-precision:
+          - single
 
     runs-on: ${{ matrix.target.os }}
+
     steps:
-      # Clone this repository
-      - name: Checkout
+      # ---------------------------------------------------------------------
+      # Checkout
+      # ---------------------------------------------------------------------
+
+      - name: Checkout repository and nested submodules
         uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: recursive
 
-      # Add linux x86_32 toolchain
-      - name: Install multilib support
-        if: ${{ matrix.target.platform == 'linux' && matrix.target.arch == 'x86_32' }}
+      - name: Synchronise submodules
+        shell: bash
         run: |
-          sudo apt-get update && sudo apt-get install -y gcc-multilib g++-multilib
+          git submodule sync --recursive
+          git submodule update --init --recursive
 
-      # Setup dependencies
+      - name: Show submodule status
+        shell: bash
+        run: |
+          git submodule status --recursive
+
+      - name: Verify required source dependencies
+        shell: bash
+        run: |
+          test -f godot-cpp/SConstruct
+          test -f Library/amfitrack_cpp_SDK/Amfitrack.cpp
+          test -f Library/amfitrack_cpp_SDK/Amfitrack.hpp
+          test -f Library/amfitrack_cpp_SDK/lib/hidapi/hidapi/hidapi.h
+
+          echo "godot-cpp, AMFITRACK, and HIDAPI are present."
+
+      # ---------------------------------------------------------------------
+      # Native platform dependencies
+      # ---------------------------------------------------------------------
+
+      - name: Install Linux HIDAPI dependencies
+        if: ${{ matrix.target.platform == 'linux' }}
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            pkg-config \
+            libudev-dev
+
+          pkg-config --modversion libudev
+          pkg-config --cflags --libs libudev
+
+      # ---------------------------------------------------------------------
+      # Set up godot-cpp toolchains
+      # ---------------------------------------------------------------------
+
       - name: Setup godot-cpp
         uses: ./godot-cpp/.github/actions/setup-godot-cpp
         with:
           platform: ${{ matrix.target.platform }}
           em-version: 3.1.62
 
-      # Build GDExtension (with caches)
+      # ---------------------------------------------------------------------
+      # SCons cache
+      # ---------------------------------------------------------------------
 
-      - name: Restore .scons_cache
+      - name: Restore SCons cache
         uses: ./godot-cpp/.github/actions/godot-cache-restore
         with:
           scons-cache: ${{ github.workspace }}/.scons-cache/
           cache-name: ${{ matrix.target.platform }}_${{ matrix.target.arch }}_${{ matrix.float-precision }}_${{ matrix.target-type }}
 
-      - name: Build GDExtension Debug Build
-        shell: sh
+      # ---------------------------------------------------------------------
+      # Build
+      # ---------------------------------------------------------------------
+
+      - name: Build GDExtension
+        shell: bash
         env:
           SCONS_CACHE: ${{ github.workspace }}/.scons-cache/
         run: |
-          scons target=${{ matrix.target-type }} platform=${{ matrix.target.platform }} arch=${{ matrix.target.arch }} precision=${{ matrix.float-precision }}
+          scons \
+            target=${{ matrix.target-type }} \
+            platform=${{ matrix.target.platform }} \
+            arch=${{ matrix.target.arch }} \
+            precision=${{ matrix.float-precision }}
 
-      - name: Save .scons_cache
+      - name: Display generated files
+        shell: bash
+        run: |
+          echo "Build output:"
+          find bin -maxdepth 4 -type f -print || true
+
+          echo "Godot project output:"
+          find project/bin -maxdepth 4 -type f -print || true
+
+          echo "Third-party object output:"
+          find build/obj -maxdepth 8 -type f -print || true
+
+      - name: Verify submodules remained clean
+        shell: bash
+        run: |
+          if test -n "$(git -C Library/amfitrack_cpp_SDK status --short)"; then
+            echo "AMFITRACK submodule was modified during the build:"
+            git -C Library/amfitrack_cpp_SDK status --short
+            exit 1
+          fi
+
+          echo "AMFITRACK submodule remains clean."
+
+      - name: Save SCons cache
+        if: always()
         uses: ./godot-cpp/.github/actions/godot-cache-save
         with:
           scons-cache: ${{ github.workspace }}/.scons-cache/
           cache-name: ${{ matrix.target.platform }}_${{ matrix.target.arch }}_${{ matrix.float-precision }}_${{ matrix.target-type }}
 
-      # Clean up compilation files
-      - name: Windows - Delete compilation files
+      # ---------------------------------------------------------------------
+      # Clean unnecessary Windows linker outputs
+      # ---------------------------------------------------------------------
+
+      - name: Delete unnecessary Windows build files
         if: ${{ matrix.target.platform == 'windows' }}
         shell: pwsh
         run: |
-          Remove-Item bin/* -Include *.exp,*.lib,*.pdb -Force
+          Get-ChildItem `
+            -Path "${{ github.workspace }}/bin" `
+            -Recurse `
+            -File `
+            -Include *.exp,*.lib,*.pdb `
+            -ErrorAction SilentlyContinue |
+          Remove-Item -Force -ErrorAction SilentlyContinue
 
-      # Upload the build
-      - name: Upload Artifact
+      # ---------------------------------------------------------------------
+      # Upload
+      # ---------------------------------------------------------------------
+
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: godot-cpp-template-${{ matrix.target.platform }}-${{ matrix.target.arch }}-${{ matrix.float-precision }}-${{ matrix.target-type }}
+          name: gd-amfitrack-${{ matrix.target.platform }}-${{ matrix.target.arch }}-${{ matrix.float-precision }}-${{ matrix.target-type }}
+          if-no-files-found: error
           path: |
             ${{ github.workspace }}/bin/**
+            ${{ github.workspace }}/project/bin/**
 
-  # Merges all the build artifacts together into a single godot-cpp-template artifact.
-  # If you comment out this step, all the builds will be uploaded individually.
   merge:
     runs-on: ubuntu-22.04
     needs: build
+
     steps:
-      - name: Merge Artifacts
+      - name: Merge artifacts
         uses: actions/upload-artifact/merge@v4
         with:
-          name: godot-cpp-template
-          pattern: godot-cpp-template-*
+          name: gd-amfitrack
+          pattern: gd-amfitrack-*
           delete-merged: true
