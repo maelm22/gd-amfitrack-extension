@@ -164,6 +164,7 @@ env.AppendUnique(
 extension_sources = []
 extension_sources += Glob("src/*.cpp")
 extension_sources += Glob("src/Origin/*.cpp")
+extension_sources += Glob("src/Node/*.cpp")
 
 if not extension_sources:
     print_error("No GDExtension source files were found under src/.")

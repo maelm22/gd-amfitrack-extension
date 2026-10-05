@@ -1,4 +1,7 @@
 #include "amfi_track_origin.h"
+#include "godot_cpp/core/object.hpp"
+#include "godot_cpp/core/property_info.hpp"
+#include "godot_cpp/variant/variant.hpp"
 
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
@@ -13,56 +16,75 @@
 
 namespace godot {
 
-AmfiTrackOrigin::AmfiTrackOrigin()
-	: amfi_track(AMFITRACK::getInstance()) {
-    set_process(true);
+AmfiTrackOrigin::AmfiTrackOrigin() : amfi_track(AMFITRACK::getInstance()) {
+	set_process(true);
 }
 
+static bool initialized = false;
+
 void AmfiTrackOrigin::_bind_methods() {
-    ClassDB::bind_method(
-        D_METHOD("set_track_origin", "value"),
-        &AmfiTrackOrigin::set_track_origin
-    );
+	ClassDB::bind_method(
+			D_METHOD("set_world_scale", "value"),
+			&AmfiTrackOrigin::set_world_scale);
 
-    ClassDB::bind_method(
-        D_METHOD("get_track_origin"),
-        &AmfiTrackOrigin::get_track_origin
-    );
+	ClassDB::bind_method(
+			D_METHOD("get_world_scale"),
+			&AmfiTrackOrigin::get_world_scale);
 
-    ADD_PROPERTY(
-        PropertyInfo(
-            Variant::VECTOR3,
-            "track_origin"
-        ),
-        "set_track_origin",
-        "get_track_origin"
-    );
+	ClassDB::bind_method(
+			D_METHOD("get_current"),
+			&AmfiTrackOrigin::get_current);
+
+	ClassDB::bind_method(
+			D_METHOD("set_current", "value"),
+			&AmfiTrackOrigin::set_current);
+
+	ADD_PROPERTY(PropertyInfo(
+						 Variant::FLOAT,
+						 "world_scale"),
+			"set_world_scale", "get_world_scale");
+
+	ADD_PROPERTY(PropertyInfo(
+						 Variant::BOOL,
+						 "current"),
+			"set_current", "get_current");
 }
 
 void AmfiTrackOrigin::_ready() {
-	
+	if (!initialized) {
+		amfi_track.initialize_amfitrack();
+		initialized = true;
+	}
 
-  	amfi_track.initialize_amfitrack();
-   	
-    UtilityFunctions::print("AmfiTrackOrigin is ready");
+	UtilityFunctions::print("AmfiTrackOrigin is ready");
 
-    // You could initialise AMFITRACK here later.
+	// You could initialise AMFITRACK here later.
 }
 
 void AmfiTrackOrigin::_process(double delta) {
-    // Suppress the unused-variable warning until delta is needed.
-    (void)delta;
+	// Suppress the unused-variable warning until delta is needed.
+	(void)delta;
 
-    // AMFITRACK polling can be added here later.
-    amfi_track.amfitrack_main_loop();
+	// AMFITRACK polling can be added here later.
+	if (current && initialized) {
+		amfi_track.amfitrack_main_loop();
+	}
 }
 
-void AmfiTrackOrigin::set_track_origin(const Vector3 &value) {
-    track_origin = value;
+void AmfiTrackOrigin::set_current(const bool &value) {
+	current = value;
 }
 
-Vector3 AmfiTrackOrigin::get_track_origin() const {
-    return track_origin;
+bool AmfiTrackOrigin::get_current() const {
+	return current;
+}
+
+void AmfiTrackOrigin::set_world_scale(const float &value) {
+	world_scale = value;
+}
+
+float AmfiTrackOrigin::get_world_scale() const {
+	return world_scale;
 }
 
 } // namespace godot

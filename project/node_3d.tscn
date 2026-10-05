@@ -3,3 +3,5 @@
 [node name="Node3D" type="Node3D"]
 
 [node name="AmfiTrackOrigin" type="AmfiTrackOrigin" parent="."]
+
+[node name="AmfiTrackNode" type="AmfiTrackNode" parent="AmfiTrackOrigin"]

@@ -8,25 +8,32 @@ class AMFITRACK;
 namespace godot {
 
 class AmfiTrackOrigin : public Node3D {
-    GDCLASS(AmfiTrackOrigin, Node3D);
+	GDCLASS(AmfiTrackOrigin, Node3D);
 
 private:
-    Vector3 track_origin = Vector3();
+	AMFITRACK &amfi_track;
 
 protected:
-    static void _bind_methods();
+	static void _bind_methods();
 
 public:
-    AmfiTrackOrigin();
-    ~AmfiTrackOrigin() override = default;
-    
-    AMFITRACK& amfi_track;
-    
-    void _ready() override;
-    void _process(double delta) override;
+	AmfiTrackOrigin();
+	~AmfiTrackOrigin() override = default;
 
-    void set_track_origin(const Vector3 &value);
-    Vector3 get_track_origin() const;
+	
+
+	bool current = false;
+
+	float world_scale = 1;
+
+	void _ready() override;
+	void _process(double delta) override;
+
+	void set_current(const bool &value);
+	bool get_current() const;
+
+	void set_world_scale(const float &value);
+	float get_world_scale() const;
 };
 
 } // namespace godot
