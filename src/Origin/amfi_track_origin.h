@@ -2,7 +2,7 @@
 
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/variant/vector3.hpp>
-
+#include <godot_cpp/classes/engine.hpp>
 class AMFITRACK;
 
 namespace godot {
@@ -28,6 +28,8 @@ public:
 
 	void _ready() override;
 	void _process(double delta) override;
+	void _exit_tree() override;
+
 
 	void set_current(const bool &value);
 	bool get_current() const;

@@ -17,7 +17,6 @@
 namespace godot {
 
 AmfiTrackOrigin::AmfiTrackOrigin() : amfi_track(AMFITRACK::getInstance()) {
-	set_process(true);
 }
 
 static bool initialized = false;
@@ -51,23 +50,43 @@ void AmfiTrackOrigin::_bind_methods() {
 }
 
 void AmfiTrackOrigin::_ready() {
-	if (!initialized) {
-		amfi_track.initialize_amfitrack();
-		initialized = true;
+	if (Engine::get_singleton()->is_editor_hint()) {
+		set_process(false);
+		return;
 	}
 
-	UtilityFunctions::print("AmfiTrackOrigin is ready");
-
+	if (!initialized) {
+		amfi_track.initialize_amfitrack();
+		//amfi_track.start_amfitrack_task();
+		initialized = true;
+	}
 	// You could initialise AMFITRACK here later.
 }
 
+void WriteData(const lib_AmfiProt_Amfitrack_Pose_t &pose) {
+	UtilityFunctions::print(
+			"x: ", pose.position_x_in_m,
+			" y: ", pose.position_y_in_m,
+			" z: ", pose.position_z_in_m);
+}
+
 void AmfiTrackOrigin::_process(double delta) {
+	if (Engine::get_singleton()->is_editor_hint()) {
+		set_process(false);
+		return;
+	}
 	// Suppress the unused-variable warning until delta is needed.
 	(void)delta;
-
 	// AMFITRACK polling can be added here later.
 	if (current && initialized) {
+		
 		amfi_track.amfitrack_main_loop();
+		if (amfi_track.getDeviceActive(2)) {
+			lib_AmfiProt_Amfitrack_Pose_t PoseTester;
+			/* Get the pose from AMFITRACK Sensor device ID 2 */
+			amfi_track.getDevicePose(2, &PoseTester);
+			WriteData(PoseTester);
+		}
 	}
 }
 
@@ -85,6 +104,13 @@ void AmfiTrackOrigin::set_world_scale(const float &value) {
 
 float AmfiTrackOrigin::get_world_scale() const {
 	return world_scale;
+}
+void AmfiTrackOrigin::_exit_tree() {
+	if (initialized) {
+		// Call the SDK's stop/shutdown function here, if available.
+		// amfi_track.stop_amfitrack_task();
+		initialized = false;
+	}
 }
 
 } // namespace godot
