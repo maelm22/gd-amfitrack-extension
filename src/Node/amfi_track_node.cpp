@@ -1,0 +1,130 @@
+#include "amfi_track_node.h"
+#include "amfi_track_origin.h"
+#include "godot_cpp/core/object.hpp"
+#include "godot_cpp/core/property_info.hpp"
+#include "godot_cpp/variant/quaternion.hpp"
+#include "godot_cpp/variant/vector3.hpp"
+#include <cmath>
+#include <godot_cpp/variant/quaternion.hpp>
+#include <godot_cpp/variant/vector3.hpp>
+
+namespace godot {
+
+void AmfiTrackNode::_bind_methods() {
+	ClassDB::bind_method(
+			D_METHOD("set_id", "value"),
+			&AmfiTrackNode::setId);
+	ClassDB::bind_method(
+			D_METHOD("get_id"),
+			&AmfiTrackNode::getID);
+	ClassDB::bind_method(
+			D_METHOD("set_threshold", "threshold"),
+			&AmfiTrackNode::setThreshold);
+	ClassDB::bind_method(
+			D_METHOD("get_threshold"),
+			&AmfiTrackNode::getThreshold);
+
+	ADD_PROPERTY(
+			PropertyInfo(
+					Variant::INT,
+					"device_id",
+					PROPERTY_HINT_ENUM,
+					"Device2:2,Device3:3,Device4:4,"
+					"Device5:5,Device6:6,Device7:7,Device8:8,"
+					"Device9:9,Device10:10,Device11:11,Device12:12,"
+					"Device13:13,Device14:14,Device15:15,Device16:16"),
+			"set_id",
+			"get_id");
+	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "threshold"), "set_threshold", "get_threshold");
+}
+
+void AmfiTrackNode::setId(int new_id) {
+	if (new_id < static_cast<int>(DeviceId::Device2) ||
+			new_id > static_cast<int>(DeviceId::Device16)) {
+		return;
+	}
+
+	id = static_cast<DeviceId>(new_id);
+}
+
+int AmfiTrackNode::getID() const {
+	return static_cast<int>(id);
+}
+
+
+godot::Vector3 quaternionToEuler(double w, double x, double y, double z)
+{
+	godot::Quaternion q(x, y, z, w);
+	
+	godot::Vector3 euler_rad = q.normalized().get_euler();
+	
+	const double rad_to_deg = 180.0 / std::acos(-1.0);
+	godot::Vector3 euler_deg(
+    euler_rad.x * rad_to_deg,
+    euler_rad.y * rad_to_deg,
+    euler_rad.z * rad_to_deg
+	);
+	return euler_deg;
+}
+void AmfiTrackNode::UpdatePosition() {
+    if (!origin || origin->isDeviceActive(static_cast<int>(id))) return;
+    lib_AmfiProt_Amfitrack_Pose_t pose = origin->getDevicePosition(static_cast<int>(id));
+    Vector3 nextPosition = origin->get_world_scale() * Vector3(pose.position_x_in_m, pose.position_z_in_m, pose.position_y_in_m);
+    Vector3 delta = nextPosition - get_position();
+    if (delta.length() > threshold) {
+        set_position(nextPosition);
+    }
+    set_rotation_degrees(quaternionToEuler(pose.orientation_w, pose.orientation_x, pose.orientation_y, pose.orientation_z)); 
+}
+
+
+
+void AmfiTrackNode::_ready() {
+	// Add initialization logic here.
+	AmfiTrackOrigin *parent =
+			Object::cast_to<AmfiTrackOrigin>(get_parent());
+
+	if (parent == nullptr) {
+		UtilityFunctions::push_error(
+				"AmfitrackNode must be a child of ExpectedParent.");
+		set_process(false);
+		return;
+	}
+	if (Engine::get_singleton()->is_editor_hint()) {
+		set_process(false);
+		return;
+	}
+	origin = Object::cast_to<AmfiTrackOrigin>(get_parent());
+}
+
+void AmfiTrackNode::_process(double delta) {
+	if (Engine::get_singleton()->is_editor_hint()) {
+		AmfiTrackOrigin *parent =
+				Object::cast_to<AmfiTrackOrigin>(get_parent());
+	
+		if (parent == nullptr) {
+			UtilityFunctions::push_error(
+					"AmfitrackNode must be a child of ExpectedParent.");
+			set_process(false);
+			return;
+		}
+		set_process(false);
+		return;
+	}
+	(void)delta; // Remove this if you use delta below.
+	UpdatePosition();
+}
+
+void AmfiTrackNode::_exit_tree() {
+	    origin = nullptr;
+}
+
+void AmfiTrackNode::setThreshold(float nextThreshold) {
+	threshold = nextThreshold;
+}
+
+float AmfiTrackNode::getThreshold() const {
+	return threshold;
+}
+
+} // namespace godot

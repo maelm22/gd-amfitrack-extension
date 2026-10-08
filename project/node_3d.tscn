@@ -1,6 +1,50 @@
-[gd_scene format=3 uid="uid://bx7k6wka5el6q"]
+[gd_scene load_steps=7 format=3 uid="uid://bx7k6wka5el6q"]
+
+[sub_resource type="Environment" id="Environment_4xowi"]
+background_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4xowi"]
+size = Vector3(0.1, 0.1, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4xowi"]
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a202f"]
+material = SubResource("StandardMaterial3D_4xowi")
+size = Vector3(0.05, 0.05, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a202f"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_noarx"]
+material = SubResource("StandardMaterial3D_a202f")
 
 [node name="Node3D" type="Node3D"]
 
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_4xowi")
+
+[node name="AmfiTrackNode" type="AmfiTrackNode" parent="WorldEnvironment"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldEnvironment/AmfiTrackNode"]
+mesh = SubResource("BoxMesh_4xowi")
+
 [node name="AmfiTrackOrigin" type="AmfiTrackOrigin" parent="."]
 current = true
+
+[node name="AmfiTrackNode2" type="AmfiTrackNode" parent="AmfiTrackOrigin"]
+device_id = 3
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="AmfiTrackOrigin/AmfiTrackNode2"]
+mesh = SubResource("BoxMesh_4xowi")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="AmfiTrackOrigin"]
+mesh = SubResource("BoxMesh_a202f")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9329975, 0.35988283, 0, -0.35988283, 0.9329975, 0, 0.40542185, 0.83322096)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.085449964, 0)
+mesh = SubResource("PlaneMesh_noarx")

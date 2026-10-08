@@ -165,6 +165,8 @@ set(GDEXTENSION_SOURCES
     src/example_class.cpp
     src/example_class.h
     src/Origin/amfi_track_origin.h
+        src/Node/amfi_track_node.h
+        src/Node/amfi_track_node.cpp
 )
 
 # Include the implementation automatically if it exists.

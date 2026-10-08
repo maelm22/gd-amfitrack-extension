@@ -2,6 +2,7 @@
 #include "godot_cpp/core/object.hpp"
 #include "godot_cpp/core/property_info.hpp"
 #include "godot_cpp/variant/variant.hpp"
+#include "godot_cpp/variant/vector3.hpp"
 
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
@@ -9,14 +10,10 @@
 // The SDK's protocol headers force #pragma pack(1) without restoring it.
 // Preset pack(1) so their pragma is a no-op (suppresses -Wpragma-pack) and
 // pop the previous alignment afterwards so godot-cpp layouts stay default.
-#pragma pack(push)
-#pragma pack(1)
-#include "Amfitrack.hpp"
-#pragma pack(pop)
 
 namespace godot {
-
-AmfiTrackOrigin::AmfiTrackOrigin() : amfi_track(AMFITRACK::getInstance()) {
+AmfiTrackOrigin::AmfiTrackOrigin() :
+	amfi_track(AMFITRACK::getInstance()) {
 }
 
 static bool initialized = false;
@@ -39,13 +36,13 @@ void AmfiTrackOrigin::_bind_methods() {
 			&AmfiTrackOrigin::set_current);
 
 	ADD_PROPERTY(PropertyInfo(
-						 Variant::FLOAT,
-						 "world_scale"),
+				Variant::FLOAT,
+				"world_scale"),
 			"set_world_scale", "get_world_scale");
 
 	ADD_PROPERTY(PropertyInfo(
-						 Variant::BOOL,
-						 "current"),
+				Variant::BOOL,
+				"current"),
 			"set_current", "get_current");
 }
 
@@ -71,22 +68,11 @@ void WriteData(const lib_AmfiProt_Amfitrack_Pose_t &pose) {
 }
 
 void AmfiTrackOrigin::_process(double delta) {
-	if (Engine::get_singleton()->is_editor_hint()) {
-		set_process(false);
-		return;
-	}
 	// Suppress the unused-variable warning until delta is needed.
 	(void)delta;
 	// AMFITRACK polling can be added here later.
 	if (current && initialized) {
-		
 		amfi_track.amfitrack_main_loop();
-		if (amfi_track.getDeviceActive(2)) {
-			lib_AmfiProt_Amfitrack_Pose_t PoseTester;
-			/* Get the pose from AMFITRACK Sensor device ID 2 */
-			amfi_track.getDevicePose(2, &PoseTester);
-			WriteData(PoseTester);
-		}
 	}
 }
 
@@ -105,6 +91,7 @@ void AmfiTrackOrigin::set_world_scale(const float &value) {
 float AmfiTrackOrigin::get_world_scale() const {
 	return world_scale;
 }
+
 void AmfiTrackOrigin::_exit_tree() {
 	if (initialized) {
 		// Call the SDK's stop/shutdown function here, if available.
@@ -113,4 +100,17 @@ void AmfiTrackOrigin::_exit_tree() {
 	}
 }
 
+
+bool AmfiTrackOrigin::isDeviceActive(int id) const {
+	return amfi_track.getDeviceActive(id);
+}
+
+lib_AmfiProt_Amfitrack_Pose_t AmfiTrackOrigin::getDevicePosition(int id) const {
+	lib_AmfiProt_Amfitrack_Pose_t Pose;
+	/* Get the pose from AMFITRACK Sensor device ID 2 */
+	if (current && initialized) {
+		amfi_track.getDevicePose(id, &Pose);
+	}
+	return Pose;
+}
 } // namespace godot
