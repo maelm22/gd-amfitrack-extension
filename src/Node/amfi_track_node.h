@@ -23,6 +23,11 @@ enum class DeviceId : int {
 	Device16 = 16
 };
 
+enum class MovementType : int{
+	Teleport,
+	MoveToward,
+};
+
 class AmfiTrackNode : public Node3D {
 	GDCLASS(AmfiTrackNode, Node3D);
 
@@ -32,12 +37,16 @@ protected:
 private:
 	AmfiTrackOrigin *origin;
 	DeviceId id = DeviceId::Device2;
+	MovementType movementType = MovementType::Teleport;
 	float threshold = 0.01;
 	void setId(int newID);
 	int getID() const;
 	void setThreshold(float nextThreshold);
 	float getThreshold() const;
-	void UpdatePosition();
+	int getMovementType() const;
+	void setMovementType(int newMovementType);
+	
+	void UpdatePosition(double delta);
 
 public:
 	void _ready() override;

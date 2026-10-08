@@ -106,7 +106,7 @@ bool AmfiTrackOrigin::isDeviceActive(int id) const {
 }
 
 lib_AmfiProt_Amfitrack_Pose_t AmfiTrackOrigin::getDevicePosition(int id) const {
-	lib_AmfiProt_Amfitrack_Pose_t Pose;
+	lib_AmfiProt_Amfitrack_Pose_t Pose = lib_AmfiProt_Amfitrack_Pose_t();
 	/* Get the pose from AMFITRACK Sensor device ID 2 */
 	if (current && initialized) {
 		amfi_track.getDevicePose(id, &Pose);

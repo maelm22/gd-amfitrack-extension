@@ -1,9 +1,25 @@
-[gd_scene load_steps=7 format=3 uid="uid://bx7k6wka5el6q"]
+[gd_scene load_steps=12 format=3 uid="uid://bx7k6wka5el6q"]
+
+[sub_resource type="Gradient" id="Gradient_4xowi"]
+colors = PackedColorArray(0, 0, 0.5137255, 1, 1, 1, 1, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_a202f"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_noarx"]
+noise = SubResource("FastNoiseLite_a202f")
+color_ramp = SubResource("Gradient_4xowi")
+seamless = true
+in_3d_space = true
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_a0tk4"]
+sky_cover = SubResource("NoiseTexture2D_noarx")
+
+[sub_resource type="Sky" id="Sky_r3fl7"]
+sky_material = SubResource("ProceduralSkyMaterial_a0tk4")
 
 [sub_resource type="Environment" id="Environment_4xowi"]
 background_mode = 2
-ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
+sky = SubResource("Sky_r3fl7")
 
 [sub_resource type="BoxMesh" id="BoxMesh_4xowi"]
 size = Vector3(0.1, 0.1, 0.1)
@@ -25,11 +41,6 @@ material = SubResource("StandardMaterial3D_a202f")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_4xowi")
 
-[node name="AmfiTrackNode" type="AmfiTrackNode" parent="WorldEnvironment"]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldEnvironment/AmfiTrackNode"]
-mesh = SubResource("BoxMesh_4xowi")
-
 [node name="AmfiTrackOrigin" type="AmfiTrackOrigin" parent="."]
 current = true
 
@@ -42,9 +53,18 @@ mesh = SubResource("BoxMesh_4xowi")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="AmfiTrackOrigin"]
 mesh = SubResource("BoxMesh_a202f")
 
+[node name="AmfiTrackNode" type="AmfiTrackNode" parent="AmfiTrackOrigin"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="AmfiTrackOrigin/AmfiTrackNode"]
+mesh = SubResource("BoxMesh_4xowi")
+
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.9329975, 0.35988283, 0, -0.35988283, 0.9329975, 0, 0.40542185, 0.83322096)
+transform = Transform3D(1, 0, 0, 0, 0.9329975, 0.35988283, 0, -0.35988283, 0.9329975, 0, 0.40542185, 1.2301309)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.085449964, 0)
 mesh = SubResource("PlaneMesh_noarx")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -0.74150777, 0.6709445, 0, -0.6709445, -0.74150777, 0, 0, 0)
+shadow_enabled = true

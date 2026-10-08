@@ -1,8 +1,11 @@
 #include "amfi_track_node.h"
 #include "amfi_track_origin.h"
+#include "godot_cpp/classes/global_constants.hpp"
+#include "godot_cpp/core/class_db.hpp"
 #include "godot_cpp/core/object.hpp"
 #include "godot_cpp/core/property_info.hpp"
 #include "godot_cpp/variant/quaternion.hpp"
+#include "godot_cpp/variant/variant.hpp"
 #include "godot_cpp/variant/vector3.hpp"
 #include <cmath>
 #include <godot_cpp/variant/quaternion.hpp>
@@ -36,48 +39,42 @@ void AmfiTrackNode::_bind_methods() {
 			"set_id",
 			"get_id");
 	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "threshold"), "set_threshold", "get_threshold");
+
+	ClassDB::bind_method(D_METHOD("set_movement_type", "movement_type"), &AmfiTrackNode::setMovementType);
+	ClassDB::bind_method(D_METHOD("get_movement_type"), &AmfiTrackNode::getMovementType);
+	
+	ADD_PROPERTY(PropertyInfo(Variant::INT, "movement type", PROPERTY_HINT_ENUM, "Teleport:0, MoveToward:1"), "set_movement_type", "get_movement_type");
 }
 
-void AmfiTrackNode::setId(int new_id) {
-	if (new_id < static_cast<int>(DeviceId::Device2) ||
-			new_id > static_cast<int>(DeviceId::Device16)) {
-		return;
-	}
-
-	id = static_cast<DeviceId>(new_id);
-}
-
-int AmfiTrackNode::getID() const {
-	return static_cast<int>(id);
-}
-
-
-godot::Vector3 quaternionToEuler(double w, double x, double y, double z)
-{
+godot::Vector3 quaternionToEuler(double w, double x, double y, double z) {
 	godot::Quaternion q(x, y, z, w);
-	
+
 	godot::Vector3 euler_rad = q.normalized().get_euler();
-	
+
 	const double rad_to_deg = 180.0 / std::acos(-1.0);
 	godot::Vector3 euler_deg(
-    euler_rad.x * rad_to_deg,
-    euler_rad.y * rad_to_deg,
-    euler_rad.z * rad_to_deg
-	);
+			euler_rad.x * rad_to_deg,
+			euler_rad.y * rad_to_deg,
+			euler_rad.z * rad_to_deg);
 	return euler_deg;
 }
-void AmfiTrackNode::UpdatePosition() {
-    if (!origin || origin->isDeviceActive(static_cast<int>(id))) return;
-    lib_AmfiProt_Amfitrack_Pose_t pose = origin->getDevicePosition(static_cast<int>(id));
-    Vector3 nextPosition = origin->get_world_scale() * Vector3(pose.position_x_in_m, pose.position_z_in_m, pose.position_y_in_m);
-    Vector3 delta = nextPosition - get_position();
-    if (delta.length() > threshold) {
-        set_position(nextPosition);
-    }
-    set_rotation_degrees(quaternionToEuler(pose.orientation_w, pose.orientation_x, pose.orientation_y, pose.orientation_z)); 
+void AmfiTrackNode::UpdatePosition(double delta) {
+	lib_AmfiProt_Amfitrack_Pose_t pose = origin->getDevicePosition(static_cast<int>(id));
+	Vector3 nextPosition = Vector3(pose.position_x_in_m, pose.position_z_in_m, pose.position_y_in_m);
+	real_t delta_t = get_position().distance_to(nextPosition);
+	if (delta_t > threshold) {
+		switch (movementType) {
+			case MovementType::MoveToward:
+				set_position(get_position().move_toward(nextPosition, delta*2));
+				break;
+			case MovementType::Teleport:
+				set_position(nextPosition);
+				break;
+		}
+		
+	}
+	
 }
-
-
 
 void AmfiTrackNode::_ready() {
 	// Add initialization logic here.
@@ -101,7 +98,7 @@ void AmfiTrackNode::_process(double delta) {
 	if (Engine::get_singleton()->is_editor_hint()) {
 		AmfiTrackOrigin *parent =
 				Object::cast_to<AmfiTrackOrigin>(get_parent());
-	
+
 		if (parent == nullptr) {
 			UtilityFunctions::push_error(
 					"AmfitrackNode must be a child of ExpectedParent.");
@@ -111,12 +108,12 @@ void AmfiTrackNode::_process(double delta) {
 		set_process(false);
 		return;
 	}
-	(void)delta; // Remove this if you use delta below.
-	UpdatePosition();
+	
+	UpdatePosition(delta);
 }
 
 void AmfiTrackNode::_exit_tree() {
-	    origin = nullptr;
+	origin = nullptr;
 }
 
 void AmfiTrackNode::setThreshold(float nextThreshold) {
@@ -125,6 +122,28 @@ void AmfiTrackNode::setThreshold(float nextThreshold) {
 
 float AmfiTrackNode::getThreshold() const {
 	return threshold;
+}
+
+void AmfiTrackNode::setId(int new_id) {
+	if (new_id < static_cast<int>(DeviceId::Device2) ||
+			new_id > static_cast<int>(DeviceId::Device16)) {
+		return;
+	}
+
+	id = static_cast<DeviceId>(new_id);
+}
+
+int AmfiTrackNode::getID() const {
+	return static_cast<int>(id);
+}
+
+int AmfiTrackNode::getMovementType() const {
+	return static_cast<int>(movementType);
+}
+void AmfiTrackNode::setMovementType(int newMovementType) {
+	
+
+	movementType = static_cast<MovementType>(newMovementType);
 }
 
 } // namespace godot
