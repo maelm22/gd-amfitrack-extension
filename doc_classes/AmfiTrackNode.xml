@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <class name="AmfiTrackNode" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
-	<brief_description>
-	</brief_description>
-	<description>
-	</description>
+	<brief_description>Node that tracks and moves a device based on AmfiTrack data.</brief_description>
+	<description>The AmfiTrackNode connects to an AmfiTrackOrigin to receive real‑time device positions and updates its transform accordingly. It exposes properties for the device id, movement mode (teleport or move toward), and a threshold to control update frequency.</description>
 	<tutorials>
 	</tutorials>
 	<members>
-		<member name="device_id" type="int" setter="set_id" getter="get_id" default="2">
-		</member>
-		<member name="threshold" type="float" setter="set_threshold" getter="get_threshold" default="0.01">
-		</member>
+		<member name="device_id" type="int" setter="set_id" getter="get_id" default="2"><description>The device identifier used to query position data.</description></member>
+		<member name="movement type" type="int" setter="set_movement_type" getter="get_movement_type" default="0"><description>Specifies how the node updates its position (teleport or move toward).</description></member>
+		<member name="threshold" type="float" setter="set_threshold" getter="get_threshold" default="0.01"><description>Minimum distance change required to trigger a movement update.</description></member>
 	</members>
 </class>

@@ -1,4 +1,6 @@
-[gd_scene load_steps=12 format=3 uid="uid://bx7k6wka5el6q"]
+[gd_scene load_steps=13 format=3 uid="uid://bx7k6wka5el6q"]
+
+[ext_resource type="Script" uid="uid://dh4t3gv8upae8" path="res://node_3d.gd" id="1_a202f"]
 
 [sub_resource type="Gradient" id="Gradient_4xowi"]
 colors = PackedColorArray(0, 0, 0.5137255, 1, 1, 1, 1, 1)
@@ -37,6 +39,7 @@ size = Vector3(0.05, 0.05, 0.05)
 material = SubResource("StandardMaterial3D_a202f")
 
 [node name="Node3D" type="Node3D"]
+script = ExtResource("1_a202f")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_4xowi")

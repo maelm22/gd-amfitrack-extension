@@ -1,6 +1,7 @@
 #include "amfi_track_origin.h"
 #include "godot_cpp/core/object.hpp"
 #include "godot_cpp/core/property_info.hpp"
+#include "godot_cpp/variant/signal.hpp"
 #include "godot_cpp/variant/variant.hpp"
 #include "godot_cpp/variant/vector3.hpp"
 
@@ -14,6 +15,7 @@
 namespace godot {
 AmfiTrackOrigin::AmfiTrackOrigin() :
 	amfi_track(AMFITRACK::getInstance()) {
+		
 }
 
 static bool initialized = false;
@@ -44,6 +46,15 @@ void AmfiTrackOrigin::_bind_methods() {
 				Variant::BOOL,
 				"current"),
 			"set_current", "get_current");
+
+	
+
+	
+    ADD_SIGNAL(MethodInfo(
+        "updatedMainLoop",
+        PropertyInfo(Variant::FLOAT, "delta")
+    ));
+	
 }
 
 void AmfiTrackOrigin::_ready() {
@@ -57,6 +68,7 @@ void AmfiTrackOrigin::_ready() {
 		//amfi_track.start_amfitrack_task();
 		initialized = true;
 	}
+	
 	// You could initialise AMFITRACK here later.
 }
 
@@ -73,6 +85,7 @@ void AmfiTrackOrigin::_process(double delta) {
 	// AMFITRACK polling can be added here later.
 	if (current && initialized) {
 		amfi_track.amfitrack_main_loop();
+		emit_signal("updatedMainLoop", delta);
 	}
 }
 

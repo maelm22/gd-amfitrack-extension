@@ -4,6 +4,7 @@
 #include "godot_cpp/core/class_db.hpp"
 #include "godot_cpp/core/object.hpp"
 #include "godot_cpp/core/property_info.hpp"
+#include "godot_cpp/variant/callable.hpp"
 #include "godot_cpp/variant/quaternion.hpp"
 #include "godot_cpp/variant/variant.hpp"
 #include "godot_cpp/variant/vector3.hpp"
@@ -92,6 +93,10 @@ void AmfiTrackNode::_ready() {
 		return;
 	}
 	origin = Object::cast_to<AmfiTrackOrigin>(get_parent());
+	origin->connect("updatedMainLoop",
+    callable_mp(this, &AmfiTrackNode::UpdatePosition));
+
+	
 }
 
 void AmfiTrackNode::_process(double delta) {
@@ -109,7 +114,7 @@ void AmfiTrackNode::_process(double delta) {
 		return;
 	}
 	
-	UpdatePosition(delta);
+	//UpdatePosition(delta);
 }
 
 void AmfiTrackNode::_exit_tree() {

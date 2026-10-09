@@ -12,4 +12,17 @@ config_version=5
 
 config/name="godot cpp template"
 config/features=PackedStringArray("4.5", "Forward Plus")
+run/max_fps=256
 config/icon="res://icon.svg"
+
+[display]
+
+window/vsync/vsync_mode=0
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+global_illumination/gi/use_half_resolution=true
