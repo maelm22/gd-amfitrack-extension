@@ -43,38 +43,55 @@ void AmfiTrackNode::_bind_methods() {
 
 	ClassDB::bind_method(D_METHOD("set_movement_type", "movement_type"), &AmfiTrackNode::setMovementType);
 	ClassDB::bind_method(D_METHOD("get_movement_type"), &AmfiTrackNode::getMovementType);
-	
+
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "movement type", PROPERTY_HINT_ENUM, "Teleport:0, MoveToward:1"), "set_movement_type", "get_movement_type");
 }
 
-godot::Vector3 quaternionToEuler(double w, double x, double y, double z) {
-	godot::Quaternion q(x, y, z, w);
-
-	godot::Vector3 euler_rad = q.normalized().get_euler();
-
-	const double rad_to_deg = 180.0 / std::acos(-1.0);
-	godot::Vector3 euler_deg(
-			euler_rad.x * rad_to_deg,
-			euler_rad.y * rad_to_deg,
-			euler_rad.z * rad_to_deg);
-	return euler_deg;
-}
-void AmfiTrackNode::UpdatePosition(double delta) {
+void AmfiTrackNode::UpdatePositionandRotation(double delta) {
 	lib_AmfiProt_Amfitrack_Pose_t pose = origin->getDevicePosition(static_cast<int>(id));
-	Vector3 nextPosition = Vector3(pose.position_x_in_m, pose.position_z_in_m, pose.position_y_in_m);
-	real_t delta_t = get_position().distance_to(nextPosition);
-	if (delta_t > threshold) {
-		switch (movementType) {
-			case MovementType::MoveToward:
-				set_position(get_position().move_toward(nextPosition, delta*2));
-				break;
-			case MovementType::Teleport:
-				set_position(nextPosition);
-				break;
-		}
-		
+	UpdatePosition(pose, delta);
+	UpdateRotation(pose);
+}
+
+void AmfiTrackNode::UpdatePosition(
+		const lib_AmfiProt_Amfitrack_Pose_t &pose,
+		double delta) {
+	Vector3 next_position(
+			pose.position_y_in_m,
+			pose.position_z_in_m,
+			pose.position_x_in_m);
+	if (!next_position.is_finite()) {
+    return;
+	}
+	real_t distance = get_position().distance_to(next_position);
+	if (distance <= threshold) {
+		return;
 	}
 	
+	switch (movementType) {
+		case MovementType::MoveToward:
+			set_position(get_position().move_toward(next_position, delta * 2.0));
+			break;
+
+		case MovementType::Teleport:
+			set_position(next_position);
+			break;
+	}
+}
+
+void AmfiTrackNode::UpdateRotation(
+		const lib_AmfiProt_Amfitrack_Pose_t &pose) {
+	Quaternion q(
+			pose.orientation_x,
+			pose.orientation_z,
+			pose.orientation_y,
+			pose.orientation_w);
+
+	if (!q.is_finite() || q.length_squared() < 1e-12) {
+		return; // Skip invalid rotation.
+	}
+
+	set_quaternion(q.normalized());
 }
 
 void AmfiTrackNode::_ready() {
@@ -94,9 +111,9 @@ void AmfiTrackNode::_ready() {
 	}
 	origin = Object::cast_to<AmfiTrackOrigin>(get_parent());
 	origin->connect("updatedMainLoop",
-    callable_mp(this, &AmfiTrackNode::UpdatePosition));
+			callable_mp(this, &AmfiTrackNode::UpdatePositionandRotation));
 
-	
+	set_rotation_edit_mode(Node3D::ROTATION_EDIT_MODE_QUATERNION);
 }
 
 void AmfiTrackNode::_process(double delta) {
@@ -113,7 +130,7 @@ void AmfiTrackNode::_process(double delta) {
 		set_process(false);
 		return;
 	}
-	
+
 	//UpdatePosition(delta);
 }
 
@@ -146,8 +163,6 @@ int AmfiTrackNode::getMovementType() const {
 	return static_cast<int>(movementType);
 }
 void AmfiTrackNode::setMovementType(int newMovementType) {
-	
-
 	movementType = static_cast<MovementType>(newMovementType);
 }
 

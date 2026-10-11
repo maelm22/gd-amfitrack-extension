@@ -46,9 +46,6 @@ void AmfiTrackOrigin::_bind_methods() {
 				Variant::BOOL,
 				"current"),
 			"set_current", "get_current");
-
-	
-
 	
     ADD_SIGNAL(MethodInfo(
         "updatedMainLoop",

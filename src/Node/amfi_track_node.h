@@ -1,8 +1,8 @@
 #pragma once
 #include "amfi_track_origin.h"
+#include "godot_cpp/classes/engine.hpp"
 #include "godot_cpp/classes/node3d.hpp"
 #include "godot_cpp/variant/vector3.hpp"
-#include "godot_cpp/classes/engine.hpp"
 
 namespace godot {
 enum class DeviceId : int {
@@ -23,7 +23,7 @@ enum class DeviceId : int {
 	Device16 = 16
 };
 
-enum class MovementType : int{
+enum class MovementType : int {
 	Teleport,
 	MoveToward,
 };
@@ -45,12 +45,16 @@ private:
 	float getThreshold() const;
 	int getMovementType() const;
 	void setMovementType(int newMovementType);
-	
-	void UpdatePosition(double delta);
+	void UpdatePosition(
+			const lib_AmfiProt_Amfitrack_Pose_t &pose,
+			double delta);
+	void UpdateRotation(
+			const lib_AmfiProt_Amfitrack_Pose_t &pose);
+	void UpdatePositionandRotation(double delta);
 
 public:
 	void _ready() override;
 	void _process(double delta) override;
 	void _exit_tree() override;
 };
-}
+} //namespace godot

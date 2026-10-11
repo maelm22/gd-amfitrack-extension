@@ -49,6 +49,7 @@ current = true
 
 [node name="AmfiTrackNode2" type="AmfiTrackNode" parent="AmfiTrackOrigin"]
 device_id = 3
+rotation_edit_mode = 1
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="AmfiTrackOrigin/AmfiTrackNode2"]
 mesh = SubResource("BoxMesh_4xowi")
@@ -57,6 +58,7 @@ mesh = SubResource("BoxMesh_4xowi")
 mesh = SubResource("BoxMesh_a202f")
 
 [node name="AmfiTrackNode" type="AmfiTrackNode" parent="AmfiTrackOrigin"]
+rotation_edit_mode = 1
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="AmfiTrackOrigin/AmfiTrackNode"]
 mesh = SubResource("BoxMesh_4xowi")
