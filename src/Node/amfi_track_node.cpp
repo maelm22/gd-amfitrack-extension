@@ -8,6 +8,7 @@
 #include "godot_cpp/variant/quaternion.hpp"
 #include "godot_cpp/variant/variant.hpp"
 #include "godot_cpp/variant/vector3.hpp"
+#include "lib_AmfiProt_Amfitrack.hpp"
 #include <cmath>
 #include <godot_cpp/variant/quaternion.hpp>
 #include <godot_cpp/variant/vector3.hpp>
@@ -27,6 +28,11 @@ void AmfiTrackNode::_bind_methods() {
 	ClassDB::bind_method(
 			D_METHOD("get_threshold"),
 			&AmfiTrackNode::getThreshold);
+
+	ClassDB::bind_method(D_METHOD("get_pose"), &AmfiTrackNode::GetPose);
+	ClassDB::bind_method(D_METHOD("get_imu"), &AmfiTrackNode::GetImu);
+	ClassDB::bind_method(D_METHOD("get_sensor"), &AmfiTrackNode::GetSensor);
+
 
 	ADD_PROPERTY(
 			PropertyInfo(
@@ -124,7 +130,7 @@ void AmfiTrackNode::_process(double delta) {
 		if (parent == nullptr) {
 			UtilityFunctions::push_error(
 					"AmfitrackNode must be a child of ExpectedParent.");
-			set_process(false);
+			
 			return;
 		}
 		set_process(false);
@@ -165,5 +171,65 @@ int AmfiTrackNode::getMovementType() const {
 void AmfiTrackNode::setMovementType(int newMovementType) {
 	movementType = static_cast<MovementType>(newMovementType);
 }
+
+Ref<AmfitrackPose> AmfiTrackNode::GetPose() const {
+    if (origin == nullptr) {
+        return {};
+    }
+
+    const lib_AmfiProt_Amfitrack_Pose_t native_pose =
+            origin->getDevicePosition(static_cast<int>(id));
+
+    Ref<AmfitrackPose> pose;
+    pose.instantiate();
+
+    pose->set_position_x_in_m(native_pose.position_x_in_m);
+    pose->set_position_y_in_m(native_pose.position_y_in_m);
+    pose->set_position_z_in_m(native_pose.position_z_in_m);
+    pose->set_orientation_x(native_pose.orientation_x);
+    pose->set_orientation_y(native_pose.orientation_y);
+    pose->set_orientation_z(native_pose.orientation_z);
+    pose->set_orientation_w(native_pose.orientation_w);
+
+    return pose;
+}
+
+Ref<AmfitrackImu> AmfiTrackNode::GetImu() const {
+    if (origin == nullptr) {
+        return {};
+    }
+
+    const lib_AmfiProt_Amfitrack_IMU_t native_imu =
+            origin->getDeviceIMU(static_cast<int>(id));
+
+    Ref<AmfitrackImu> imu;
+    imu.instantiate();
+
+    imu->set_acceleration_x_in_mg(native_imu.acceleration_x_in_mg);
+    imu->set_acceleration_y_in_mg(native_imu.acceleration_y_in_mg);
+    imu->set_acceleration_z_in_mg(native_imu.acceleration_z_in_mg);
+    imu->set_rotation_x_in_rad_per_sec(native_imu.rotation_x_in_rad_per_sec);
+    imu->set_rotation_y_in_rad_per_sec(native_imu.rotation_y_in_rad_per_sec);
+    imu->set_rotation_z_in_rad_per_sec(native_imu.rotation_z_in_rad_per_sec);
+
+    return imu;
+}
+
+Ref<AmfitrackSensorMeasurement> AmfiTrackNode::GetSensor() const {
+    if (origin == nullptr) {
+        return {};
+    }
+
+    const lib_AmfiProt_Amfitrack_Sensor_Measurement_t native_sensor =
+            origin->getDeviceSensor(static_cast<int>(id));
+
+    Ref<AmfitrackSensorMeasurement> sensor;
+    sensor.instantiate();
+    sensor->set_native(native_sensor);
+
+    return sensor;
+}
+
+
 
 } // namespace godot

@@ -1,8 +1,12 @@
 #pragma once
 #include "amfi_track_origin.h"
+#include "Variables/variables.h"
 #include "godot_cpp/classes/engine.hpp"
 #include "godot_cpp/classes/node3d.hpp"
 #include "godot_cpp/variant/vector3.hpp"
+
+#include <godot_cpp/classes/ref.hpp>
+
 
 namespace godot {
 enum class DeviceId : int {
@@ -56,5 +60,10 @@ public:
 	void _ready() override;
 	void _process(double delta) override;
 	void _exit_tree() override;
+
+	Ref<AmfitrackImu> GetImu() const;
+	Ref<AmfitrackPose> GetPose() const;
+	Ref<AmfitrackSensorMeasurement> GetSensor() const;
+
 };
 } //namespace godot

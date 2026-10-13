@@ -1,6 +1,7 @@
-[gd_scene load_steps=13 format=3 uid="uid://bx7k6wka5el6q"]
+[gd_scene load_steps=14 format=3 uid="uid://bx7k6wka5el6q"]
 
 [ext_resource type="Script" uid="uid://dh4t3gv8upae8" path="res://node_3d.gd" id="1_a202f"]
+[ext_resource type="Script" uid="uid://ddb87io1vjcjw" path="res://amfi_track_node_2.gd" id="2_noarx"]
 
 [sub_resource type="Gradient" id="Gradient_4xowi"]
 colors = PackedColorArray(0, 0, 0.5137255, 1, 1, 1, 1, 1)
@@ -50,6 +51,7 @@ current = true
 [node name="AmfiTrackNode2" type="AmfiTrackNode" parent="AmfiTrackOrigin"]
 device_id = 3
 rotation_edit_mode = 1
+script = ExtResource("2_noarx")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="AmfiTrackOrigin/AmfiTrackNode2"]
 mesh = SubResource("BoxMesh_4xowi")

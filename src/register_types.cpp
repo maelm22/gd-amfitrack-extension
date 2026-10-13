@@ -6,8 +6,9 @@
 #include <godot_cpp/godot.hpp>
 
 #include "Node/amfi_track_node.h"
-#include "example_class.h"
+
 #include "Origin/amfi_track_origin.h"
+#include "Variables/variables.h"
 
 using namespace godot;
 
@@ -15,9 +16,13 @@ void initialize_gdextension_types(ModuleInitializationLevel p_level) {
 	if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
 		return;
 	}
-	GDREGISTER_CLASS(ExampleClass);
+	
 	GDREGISTER_CLASS(AmfiTrackOrigin);
-	GDREGISTER_CLASS(AmfiTrackNode)
+	GDREGISTER_CLASS(AmfiTrackNode);
+	GDREGISTER_CLASS(AmfitrackPose);
+	GDREGISTER_CLASS(AmfitrackImu);
+	GDREGISTER_CLASS(AmfitrackSensorMeasurement)
+
 }
 
 void uninitialize_gdextension_types(ModuleInitializationLevel p_level) {

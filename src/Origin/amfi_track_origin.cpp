@@ -4,6 +4,7 @@
 #include "godot_cpp/variant/signal.hpp"
 #include "godot_cpp/variant/variant.hpp"
 #include "godot_cpp/variant/vector3.hpp"
+#include "lib_AmfiProt_Amfitrack.hpp"
 
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
@@ -14,8 +15,7 @@
 
 namespace godot {
 AmfiTrackOrigin::AmfiTrackOrigin() :
-	amfi_track(AMFITRACK::getInstance()) {
-		
+		amfi_track(AMFITRACK::getInstance()) {
 }
 
 static bool initialized = false;
@@ -38,20 +38,18 @@ void AmfiTrackOrigin::_bind_methods() {
 			&AmfiTrackOrigin::set_current);
 
 	ADD_PROPERTY(PropertyInfo(
-				Variant::FLOAT,
-				"world_scale"),
+						 Variant::FLOAT,
+						 "world_scale"),
 			"set_world_scale", "get_world_scale");
 
 	ADD_PROPERTY(PropertyInfo(
-				Variant::BOOL,
-				"current"),
+						 Variant::BOOL,
+						 "current"),
 			"set_current", "get_current");
-	
-    ADD_SIGNAL(MethodInfo(
-        "updatedMainLoop",
-        PropertyInfo(Variant::FLOAT, "delta")
-    ));
-	
+
+	ADD_SIGNAL(MethodInfo(
+			"updatedMainLoop",
+			PropertyInfo(Variant::FLOAT, "delta")));
 }
 
 void AmfiTrackOrigin::_ready() {
@@ -65,7 +63,7 @@ void AmfiTrackOrigin::_ready() {
 		//amfi_track.start_amfitrack_task();
 		initialized = true;
 	}
-	
+
 	// You could initialise AMFITRACK here later.
 }
 
@@ -110,7 +108,6 @@ void AmfiTrackOrigin::_exit_tree() {
 	}
 }
 
-
 bool AmfiTrackOrigin::isDeviceActive(int id) const {
 	return amfi_track.getDeviceActive(id);
 }
@@ -122,5 +119,21 @@ lib_AmfiProt_Amfitrack_Pose_t AmfiTrackOrigin::getDevicePosition(int id) const {
 		amfi_track.getDevicePose(id, &Pose);
 	}
 	return Pose;
+}
+
+lib_AmfiProt_Amfitrack_IMU_t AmfiTrackOrigin::getDeviceIMU(int id) const {
+	lib_AmfiProt_Amfitrack_IMU_t Imu = lib_AmfiProt_Amfitrack_IMU_t();
+	if (current && initialized) {
+		amfi_track.getDeviceIMU(id, &Imu);
+	}
+	return Imu;
+}
+
+lib_AmfiProt_Amfitrack_Sensor_Measurement_t AmfiTrackOrigin::getDeviceSensor(int id) const {
+	lib_AmfiProt_Amfitrack_Sensor_Measurement_t Sensor = lib_AmfiProt_Amfitrack_Sensor_Measurement_t();
+	if (current && initialized) {
+		amfi_track.getSensorMeasurements(id, &Sensor);
+	}
+	return Sensor;
 }
 } // namespace godot

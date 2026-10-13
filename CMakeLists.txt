@@ -162,11 +162,11 @@ get_target_property(
 set(GDEXTENSION_SOURCES
     src/register_types.cpp
     src/register_types.h
-    src/example_class.cpp
-    src/example_class.h
     src/Origin/amfi_track_origin.h
         src/Node/amfi_track_node.h
         src/Node/amfi_track_node.cpp
+        src/Variables/variables.h
+        src/Variables/variables.cpp
 )
 
 # Include the implementation automatically if it exists.

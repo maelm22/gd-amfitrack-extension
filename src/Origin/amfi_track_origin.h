@@ -1,6 +1,10 @@
 #pragma once
 
 #include "godot_cpp/variant/signal.hpp"
+#pragma pack(push)
+#pragma pack(1)
+#include "lib_AmfiProt_Amfitrack.hpp"
+#pragma pack(pop)
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/variant/vector3.hpp>
 #include <godot_cpp/classes/engine.hpp>
@@ -25,7 +29,7 @@ protected:
 public:
 	AmfiTrackOrigin();
 	~AmfiTrackOrigin() override = default;
-
+	Signal UpdatedMainLoop;
 
 	bool current = false;
 	
@@ -35,6 +39,8 @@ public:
 	void _exit_tree() override;
 
 	lib_AmfiProt_Amfitrack_Pose_t getDevicePosition(int id) const;
+	lib_AmfiProt_Amfitrack_IMU_t getDeviceIMU(int id) const;
+	lib_AmfiProt_Amfitrack_Sensor_Measurement_t getDeviceSensor(int id) const;
 	bool isDeviceActive(int id) const;
 
 	void set_current(const bool &value);

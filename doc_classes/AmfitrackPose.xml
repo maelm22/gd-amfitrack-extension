@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AmfitrackPose" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="orientation_w" type="float" setter="set_orientation_w" getter="get_orientation_w" default="0.0">
+		</member>
+		<member name="orientation_x" type="float" setter="set_orientation_x" getter="get_orientation_x" default="0.0">
+		</member>
+		<member name="orientation_y" type="float" setter="set_orientation_y" getter="get_orientation_y" default="0.0">
+		</member>
+		<member name="orientation_z" type="float" setter="set_orientation_z" getter="get_orientation_z" default="0.0">
+		</member>
+		<member name="position_x_in_m" type="float" setter="set_position_x_in_m" getter="get_position_x_in_m" default="0.0">
+		</member>
+		<member name="position_y_in_m" type="float" setter="set_position_y_in_m" getter="get_position_y_in_m" default="0.0">
+		</member>
+		<member name="position_z_in_m" type="float" setter="set_position_z_in_m" getter="get_position_z_in_m" default="0.0">
+		</member>
+	</members>
+</class>

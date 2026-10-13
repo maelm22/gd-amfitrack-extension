@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AmfitrackImu" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="acceleration_x_in_mg" type="float" setter="set_acceleration_x_in_mg" getter="get_acceleration_x_in_mg" default="0.0">
+		</member>
+		<member name="acceleration_y_in_mg" type="float" setter="set_acceleration_y_in_mg" getter="get_acceleration_y_in_mg" default="0.0">
+		</member>
+		<member name="acceleration_z_in_mg" type="float" setter="set_acceleration_z_in_mg" getter="get_acceleration_z_in_mg" default="0.0">
+		</member>
+		<member name="rotation_x_in_rad_per_sec" type="float" setter="set_rotation_x_in_rad_per_sec" getter="get_rotation_x_in_rad_per_sec" default="0.0">
+		</member>
+		<member name="rotation_y_in_rad_per_sec" type="float" setter="set_rotation_y_in_rad_per_sec" getter="get_rotation_y_in_rad_per_sec" default="0.0">
+		</member>
+		<member name="rotation_z_in_rad_per_sec" type="float" setter="set_rotation_z_in_rad_per_sec" getter="get_rotation_z_in_rad_per_sec" default="0.0">
+		</member>
+	</members>
+</class>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="AmfitrackSensorMeasurement" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="calculation_id" type="int" setter="set_calculation_id" getter="get_calculation_id" default="0">
+		</member>
+		<member name="gpio_state" type="int" setter="set_gpio_state" getter="get_gpio_state" default="0">
+		</member>
+		<member name="metal_distortion" type="int" setter="set_metal_distortion" getter="get_metal_distortion" default="0">
+		</member>
+		<member name="rssi" type="int" setter="set_rssi" getter="get_rssi" default="0">
+		</member>
+		<member name="sensor_state" type="int" setter="set_sensor_state" getter="get_sensor_state" default="0">
+		</member>
+		<member name="sensor_status" type="int" setter="set_sensor_status" getter="get_sensor_status" default="0">
+		</member>
+		<member name="source_id" type="int" setter="set_source_id" getter="get_source_id" default="0">
+		</member>
+		<member name="temperature_raw" type="int" setter="set_temperature_raw" getter="get_temperature_raw" default="0">
+		</member>
+	</members>
+</class>
