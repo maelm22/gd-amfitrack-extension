@@ -1,25 +1,38 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <class name="AmfitrackPose" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
 	<brief_description>
+		A value snapshot of an AmfiTrack device's position and orientation.
 	</brief_description>
 	<description>
+		AmfitrackPose is an immutable data holder returned by [method AmfiTrackNode.get_pose]. It stores a single reading of one AmfiTrack sensor and does not update on its own — call [method AmfiTrackNode.get_pose] again to obtain the latest value.
+
+		Position is expressed in [b]meters[/b] in the AmfiTrack coordinate frame, where the [b]Z axis is up[/b]. Orientation is a unit quaternion given by [code]orientation_x[/code], [code]orientation_y[/code], [code]orientation_z[/code] and [code]orientation_w[/code].
+
+		A freshly constructed instance has all fields zeroed, which represents the "no data read yet" state (a zero quaternion is not a valid orientation).
 	</description>
 	<tutorials>
 	</tutorials>
 	<members>
-		<member name="orientation_w" type="float" setter="set_orientation_w" getter="get_orientation_w" default="0.0">
-		</member>
-		<member name="orientation_x" type="float" setter="set_orientation_x" getter="get_orientation_x" default="0.0">
-		</member>
-		<member name="orientation_y" type="float" setter="set_orientation_y" getter="get_orientation_y" default="0.0">
-		</member>
-		<member name="orientation_z" type="float" setter="set_orientation_z" getter="get_orientation_z" default="0.0">
-		</member>
 		<member name="position_x_in_m" type="float" setter="set_position_x_in_m" getter="get_position_x_in_m" default="0.0">
+			Position along the AmfiTrack X axis, in meters.
 		</member>
 		<member name="position_y_in_m" type="float" setter="set_position_y_in_m" getter="get_position_y_in_m" default="0.0">
+			Position along the AmfiTrack Y axis, in meters.
 		</member>
 		<member name="position_z_in_m" type="float" setter="set_position_z_in_m" getter="get_position_z_in_m" default="0.0">
+			Position along the AmfiTrack Z axis (the vertical, "up" axis), in meters.
+		</member>
+		<member name="orientation_x" type="float" setter="set_orientation_x" getter="get_orientation_x" default="0.0">
+			X component of the unit-quaternion orientation.
+		</member>
+		<member name="orientation_y" type="float" setter="set_orientation_y" getter="get_orientation_y" default="0.0">
+			Y component of the unit-quaternion orientation.
+		</member>
+		<member name="orientation_z" type="float" setter="set_orientation_z" getter="get_orientation_z" default="0.0">
+			Z component of the unit-quaternion orientation.
+		</member>
+		<member name="orientation_w" type="float" setter="set_orientation_w" getter="get_orientation_w" default="0.0">
+			Scalar (W) component of the unit-quaternion orientation.
 		</member>
 	</members>
 </class>

@@ -1,23 +1,35 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <class name="AmfitrackImu" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
 	<brief_description>
+		A snapshot of an AmfiTrack device's IMU (accelerometer and gyroscope) readings.
 	</brief_description>
 	<description>
+		AmfitrackImu is an immutable data holder returned by [method AmfiTrackNode.get_imu]. It stores one reading of a sensor's inertial measurements and does not update on its own — call [method AmfiTrackNode.get_imu] again to obtain the latest value.
+
+		Acceleration is reported in [b]milli-g[/b] ([code]mg[/code], 1/1000 of standard gravity). Angular velocity is reported in [b]radians per second[/b] ([code]rad/s[/code]).
+
+		A freshly constructed instance has all fields zeroed, which represents the "no data read yet" state.
 	</description>
 	<tutorials>
 	</tutorials>
 	<members>
 		<member name="acceleration_x_in_mg" type="float" setter="set_acceleration_x_in_mg" getter="get_acceleration_x_in_mg" default="0.0">
+			Linear acceleration on the X axis, in milli-g (mg).
 		</member>
 		<member name="acceleration_y_in_mg" type="float" setter="set_acceleration_y_in_mg" getter="get_acceleration_y_in_mg" default="0.0">
+			Linear acceleration on the Y axis, in milli-g (mg).
 		</member>
 		<member name="acceleration_z_in_mg" type="float" setter="set_acceleration_z_in_mg" getter="get_acceleration_z_in_mg" default="0.0">
+			Linear acceleration on the Z axis, in milli-g (mg).
 		</member>
 		<member name="rotation_x_in_rad_per_sec" type="float" setter="set_rotation_x_in_rad_per_sec" getter="get_rotation_x_in_rad_per_sec" default="0.0">
+			Angular velocity about the X axis, in radians per second (rad/s).
 		</member>
 		<member name="rotation_y_in_rad_per_sec" type="float" setter="set_rotation_y_in_rad_per_sec" getter="get_rotation_y_in_rad_per_sec" default="0.0">
+			Angular velocity about the Y axis, in radians per second (rad/s).
 		</member>
 		<member name="rotation_z_in_rad_per_sec" type="float" setter="set_rotation_z_in_rad_per_sec" getter="get_rotation_z_in_rad_per_sec" default="0.0">
+			Angular velocity about the Z axis, in radians per second (rad/s).
 		</member>
 	</members>
 </class>

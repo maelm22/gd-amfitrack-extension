@@ -1,24 +1,32 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <class name="AmfiTrackOrigin" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
 	<brief_description>
-		Provides origin data and scaling for AmfiTrack nodes.
+		Initializes the AmfiTrack SDK and drives the per-frame update loop for its child AmfiTrackNodes.
 	</brief_description>
 	<description>
-		The AmfiTrackOrigin node serves as a central reference point for all AmfiTrackNode instances. It exposes device status queries, scaling factors, and emits a signal when the main loop updates.
+		AmfiTrackOrigin is the root node of an AmfiTrack setup. It owns the connection to the AMFITRACK C++ SDK (a process-wide singleton) and must be the [b]parent[/b] of every [AmfiTrackNode] in the scene.
+
+		On first entry to the tree it calls the SDK's [code]initialize_amfitrack()[/code] exactly once (guarded by a one-shot flag). On each subsequent frame while [member current] is [code]true[/code], it runs [code]amfitrack_main_loop()[/code] to pull fresh data from every connected sensor and then emits the [signal updatedMainLoop] signal. Child [AmfiTrackNode]s listen for that signal and update their transform accordingly.
+
+		Because it wraps a singleton, a scene should normally contain exactly one AmfiTrackOrigin.
 	</description>
 	<tutorials>
 	</tutorials>
+	<methods>
+	</methods>
 	<members>
 		<member name="current" type="bool" setter="set_current" getter="get_current" default="false">
+			Run/pause switch for the SDK main loop. When [code]true[/code], the SDK is polled every frame and [signal updatedMainLoop] is emitted. When [code]false[/code], no data is read and child nodes are not updated.
 		</member>
 		<member name="world_scale" type="float" setter="set_world_scale" getter="get_world_scale" default="1.0">
+			Scale factor for the tracked world. [b]Note:[/b] this value is stored but is not currently applied to child node transforms — it is a no-op as of this version.
 		</member>
 	</members>
 	<signals>
 		<signal name="updatedMainLoop">
 			<param index="0" name="delta" type="float" />
 			<description>
-				Emitted each frame after position updates.
+				Emitted once per frame, immediately after [code]amfitrack_main_loop()[/code] has refreshed device data. [AmfiTrackNode]s use this signal to read the latest pose, IMU and sensor values.
 			</description>
 		</signal>
 	</signals>

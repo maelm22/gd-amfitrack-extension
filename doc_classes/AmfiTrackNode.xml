@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <class name="AmfiTrackNode" inherits="Node3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
 	<brief_description>
-		Node that tracks and moves a device based on AmfiTrack data.
+		Moves a Node3D to match the tracked position and orientation of a single AmfiTrack sensor.
 	</brief_description>
 	<description>
-		The AmfiTrackNode connects to an AmfiTrackOrigin to receive real‑time device positions and updates its transform accordingly. It exposes properties for the device id, movement mode (teleport or move toward), and a threshold to control update frequency.
+		AmfiTrackNode is the per-sensor tracker. It must be a [b]direct child[/b] of an [AmfiTrackOrigin]. On entry to the tree it verifies its parent is an [AmfiTrackOrigin] (pushing an error otherwise) and connects to the origin's [signal AmfiTrackOrigin.updatedMainLoop] signal.
+
+		Each time that signal fires (once per frame while the origin's [member AmfiTrackOrigin.current] is [code]true[/code]), this node reads the latest pose for [member device_id] and updates its transform:
+		- [b]Position[/b] — the AmfiTrack frame is Z-up; the node re-expresses it in Godot's Y-up frame, in meters.
+		- [b]Orientation[/b] — the sensor's unit quaternion is applied to the node.
+
+		How the node reaches the target position is controlled by [member movement type]:
+		- [b]Teleport[/b] (default): snaps directly to the target position each update.
+		- [b]MoveToward[/b]: moves toward the target at a fixed speed (2 m/s) scaled by the frame delta, for smooth motion.
+
+		[member threshold] suppresses very small position changes (in meters): if the target is within [member threshold] of the current position, no position update is applied. Set it to [code]0[/code] to update every frame.
+
+		The data accessors ([method get_pose], [method get_imu], [method get_sensor]) return a snapshot for this node's device. They return an empty reference if there is no [AmfiTrackOrigin] parent or the device is not active.
 	</description>
 	<tutorials>
 	</tutorials>
@@ -12,25 +24,31 @@
 		<method name="get_imu" qualifiers="const">
 			<return type="AmfitrackImu" />
 			<description>
+				Returns an [AmfitrackImu] snapshot of this device's accelerometer and gyroscope data, or an empty reference if the device is not available.
 			</description>
 		</method>
 		<method name="get_pose" qualifiers="const">
 			<return type="AmfitrackPose" />
 			<description>
+				Returns an [AmfitrackPose] snapshot of this device's position and orientation, or an empty reference if the device is not available.
 			</description>
 		</method>
 		<method name="get_sensor" qualifiers="const">
 			<return type="AmfitrackSensorMeasurement" />
 			<description>
+				Returns an [AmfitrackSensorMeasurement] snapshot of this device's status and diagnostic fields, or an empty reference if the device is not available.
 			</description>
 		</method>
 	</methods>
 	<members>
 		<member name="device_id" type="int" setter="set_id" getter="get_id" default="2">
+			The AmfiTrack sensor ID to track, from [code]2[/code] to [code]16[/code]. Values outside this range are ignored (the previous value is kept).
 		</member>
 		<member name="movement type" type="int" setter="set_movement_type" getter="get_movement_type" default="0">
+			How the node reaches the target position. [code]0[/code] = Teleport (snap to target each update), [code]1[/code] = MoveToward (smooth motion at a fixed speed).
 		</member>
 		<member name="threshold" type="float" setter="set_threshold" getter="get_threshold" default="0.01">
+			Minimum distance, in meters, the target must be from the current position before a position update is applied. Set to [code]0[/code] to update every frame.
 		</member>
 	</members>
 </class>
