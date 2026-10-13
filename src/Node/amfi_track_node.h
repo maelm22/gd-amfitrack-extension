@@ -39,7 +39,7 @@ protected:
 	static void _bind_methods();
 
 private:
-	AmfiTrackOrigin *origin;
+	AmfiTrackOrigin *origin = nullptr;
 	DeviceId id = DeviceId::Device2;
 	MovementType movementType = MovementType::Teleport;
 	float threshold = 0.01;
@@ -58,12 +58,11 @@ private:
 
 public:
 	void _ready() override;
-	void _process(double delta) override;
 	void _exit_tree() override;
 
-	Ref<AmfitrackImu> GetImu() const;
-	Ref<AmfitrackPose> GetPose() const;
-	Ref<AmfitrackSensorMeasurement> GetSensor() const;
+	Ref<AmfitrackImu> getImu() const;
+	Ref<AmfitrackPose> getPose() const;
+	Ref<AmfitrackSensorMeasurement> getSensor() const;
 
 };
 } //namespace godot

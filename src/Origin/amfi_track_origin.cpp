@@ -37,6 +37,10 @@ void AmfiTrackOrigin::_bind_methods() {
 			D_METHOD("set_current", "value"),
 			&AmfiTrackOrigin::set_current);
 
+	ClassDB::bind_method(
+			D_METHOD("is_device_active", "id"),
+			&AmfiTrackOrigin::isDeviceActive);
+
 	ADD_PROPERTY(PropertyInfo(
 						 Variant::FLOAT,
 						 "world_scale"),
@@ -67,13 +71,6 @@ void AmfiTrackOrigin::_ready() {
 	// You could initialise AMFITRACK here later.
 }
 
-void WriteData(const lib_AmfiProt_Amfitrack_Pose_t &pose) {
-	UtilityFunctions::print(
-			"x: ", pose.position_x_in_m,
-			" y: ", pose.position_y_in_m,
-			" z: ", pose.position_z_in_m);
-}
-
 void AmfiTrackOrigin::_process(double delta) {
 	// Suppress the unused-variable warning until delta is needed.
 	(void)delta;
@@ -101,11 +98,10 @@ float AmfiTrackOrigin::get_world_scale() const {
 }
 
 void AmfiTrackOrigin::_exit_tree() {
-	if (initialized) {
-		// Call the SDK's stop/shutdown function here, if available.
-		// amfi_track.stop_amfitrack_task();
-		initialized = false;
-	}
+	// The AMFITRACK SDK is a process-wide singleton (AMFITRACK::getInstance()).
+	// We intentionally leave `initialized` set so that re-entering the tree or
+	// adding another origin reuses the already-initialized SDK instead of
+	// re-opening USB. The singleton is released automatically at process exit.
 }
 
 bool AmfiTrackOrigin::isDeviceActive(int id) const {

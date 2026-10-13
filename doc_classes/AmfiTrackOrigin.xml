@@ -12,14 +12,12 @@
 	</description>
 	<tutorials>
 	</tutorials>
-	<methods>
-	</methods>
 	<members>
 		<member name="current" type="bool" setter="set_current" getter="get_current" default="false">
 			Run/pause switch for the SDK main loop. When [code]true[/code], the SDK is polled every frame and [signal updatedMainLoop] is emitted. When [code]false[/code], no data is read and child nodes are not updated.
 		</member>
 		<member name="world_scale" type="float" setter="set_world_scale" getter="get_world_scale" default="1.0">
-			Scale factor for the tracked world. [b]Note:[/b] this value is stored but is not currently applied to child node transforms — it is a no-op as of this version.
+			Scale factor applied to tracked device positions before they are applied to child [AmfiTrackNode] transforms. [code]1.0[/code] is a 1:1 mapping (meters in AmfiTrack equal meters in Godot).
 		</member>
 	</members>
 	<signals>

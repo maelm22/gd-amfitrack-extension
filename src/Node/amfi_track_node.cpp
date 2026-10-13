@@ -29,9 +29,9 @@ void AmfiTrackNode::_bind_methods() {
 			D_METHOD("get_threshold"),
 			&AmfiTrackNode::getThreshold);
 
-	ClassDB::bind_method(D_METHOD("get_pose"), &AmfiTrackNode::GetPose);
-	ClassDB::bind_method(D_METHOD("get_imu"), &AmfiTrackNode::GetImu);
-	ClassDB::bind_method(D_METHOD("get_sensor"), &AmfiTrackNode::GetSensor);
+	ClassDB::bind_method(D_METHOD("get_pose"), &AmfiTrackNode::getPose);
+	ClassDB::bind_method(D_METHOD("get_imu"), &AmfiTrackNode::getImu);
+	ClassDB::bind_method(D_METHOD("get_sensor"), &AmfiTrackNode::getSensor);
 
 
 	ADD_PROPERTY(
@@ -50,10 +50,13 @@ void AmfiTrackNode::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_movement_type", "movement_type"), &AmfiTrackNode::setMovementType);
 	ClassDB::bind_method(D_METHOD("get_movement_type"), &AmfiTrackNode::getMovementType);
 
-	ADD_PROPERTY(PropertyInfo(Variant::INT, "movement type", PROPERTY_HINT_ENUM, "Teleport:0, MoveToward:1"), "set_movement_type", "get_movement_type");
+	ADD_PROPERTY(PropertyInfo(Variant::INT, "movement_type", PROPERTY_HINT_ENUM, "Teleport:0, MoveToward:1"), "set_movement_type", "get_movement_type");
 }
 
 void AmfiTrackNode::UpdatePositionandRotation(double delta) {
+	if (origin == nullptr) {
+		return;
+	}
 	lib_AmfiProt_Amfitrack_Pose_t pose = origin->getDevicePosition(static_cast<int>(id));
 	UpdatePosition(pose, delta);
 	UpdateRotation(pose);
@@ -67,7 +70,10 @@ void AmfiTrackNode::UpdatePosition(
 			pose.position_z_in_m,
 			pose.position_x_in_m);
 	if (!next_position.is_finite()) {
-    return;
+		return;
+	}
+	if (origin != nullptr) {
+		next_position *= origin->get_world_scale();
 	}
 	real_t distance = get_position().distance_to(next_position);
 	if (distance <= threshold) {
@@ -88,9 +94,9 @@ void AmfiTrackNode::UpdatePosition(
 void AmfiTrackNode::UpdateRotation(
 		const lib_AmfiProt_Amfitrack_Pose_t &pose) {
 	Quaternion q(
-			pose.orientation_x,
-			pose.orientation_z,
 			pose.orientation_y,
+			pose.orientation_z,
+			pose.orientation_x,
 			pose.orientation_w);
 
 	if (!q.is_finite() || q.length_squared() < 1e-12) {
@@ -101,43 +107,22 @@ void AmfiTrackNode::UpdateRotation(
 }
 
 void AmfiTrackNode::_ready() {
-	// Add initialization logic here.
 	AmfiTrackOrigin *parent =
 			Object::cast_to<AmfiTrackOrigin>(get_parent());
 
 	if (parent == nullptr) {
 		UtilityFunctions::push_error(
-				"AmfitrackNode must be a child of ExpectedParent.");
-		set_process(false);
+				"AmfiTrackNode must be a child of an AmfiTrackOrigin.");
 		return;
 	}
 	if (Engine::get_singleton()->is_editor_hint()) {
-		set_process(false);
 		return;
 	}
-	origin = Object::cast_to<AmfiTrackOrigin>(get_parent());
+	origin = parent;
 	origin->connect("updatedMainLoop",
 			callable_mp(this, &AmfiTrackNode::UpdatePositionandRotation));
 
 	set_rotation_edit_mode(Node3D::ROTATION_EDIT_MODE_QUATERNION);
-}
-
-void AmfiTrackNode::_process(double delta) {
-	if (Engine::get_singleton()->is_editor_hint()) {
-		AmfiTrackOrigin *parent =
-				Object::cast_to<AmfiTrackOrigin>(get_parent());
-
-		if (parent == nullptr) {
-			UtilityFunctions::push_error(
-					"AmfitrackNode must be a child of ExpectedParent.");
-			
-			return;
-		}
-		set_process(false);
-		return;
-	}
-
-	//UpdatePosition(delta);
 }
 
 void AmfiTrackNode::_exit_tree() {
@@ -169,10 +154,14 @@ int AmfiTrackNode::getMovementType() const {
 	return static_cast<int>(movementType);
 }
 void AmfiTrackNode::setMovementType(int newMovementType) {
+	if (newMovementType < 0 ||
+			newMovementType > static_cast<int>(MovementType::MoveToward)) {
+		return;
+	}
 	movementType = static_cast<MovementType>(newMovementType);
 }
 
-Ref<AmfitrackPose> AmfiTrackNode::GetPose() const {
+Ref<AmfitrackPose> AmfiTrackNode::getPose() const {
     if (origin == nullptr) {
         return {};
     }
@@ -194,7 +183,7 @@ Ref<AmfitrackPose> AmfiTrackNode::GetPose() const {
     return pose;
 }
 
-Ref<AmfitrackImu> AmfiTrackNode::GetImu() const {
+Ref<AmfitrackImu> AmfiTrackNode::getImu() const {
     if (origin == nullptr) {
         return {};
     }
@@ -215,7 +204,7 @@ Ref<AmfitrackImu> AmfiTrackNode::GetImu() const {
     return imu;
 }
 
-Ref<AmfitrackSensorMeasurement> AmfiTrackNode::GetSensor() const {
+Ref<AmfitrackSensorMeasurement> AmfiTrackNode::getSensor() const {
     if (origin == nullptr) {
         return {};
     }

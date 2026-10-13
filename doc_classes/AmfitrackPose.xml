@@ -13,14 +13,8 @@
 	<tutorials>
 	</tutorials>
 	<members>
-		<member name="position_x_in_m" type="float" setter="set_position_x_in_m" getter="get_position_x_in_m" default="0.0">
-			Position along the AmfiTrack X axis, in meters.
-		</member>
-		<member name="position_y_in_m" type="float" setter="set_position_y_in_m" getter="get_position_y_in_m" default="0.0">
-			Position along the AmfiTrack Y axis, in meters.
-		</member>
-		<member name="position_z_in_m" type="float" setter="set_position_z_in_m" getter="get_position_z_in_m" default="0.0">
-			Position along the AmfiTrack Z axis (the vertical, "up" axis), in meters.
+		<member name="orientation_w" type="float" setter="set_orientation_w" getter="get_orientation_w" default="0.0">
+			Scalar (W) component of the unit-quaternion orientation.
 		</member>
 		<member name="orientation_x" type="float" setter="set_orientation_x" getter="get_orientation_x" default="0.0">
 			X component of the unit-quaternion orientation.
@@ -31,8 +25,14 @@
 		<member name="orientation_z" type="float" setter="set_orientation_z" getter="get_orientation_z" default="0.0">
 			Z component of the unit-quaternion orientation.
 		</member>
-		<member name="orientation_w" type="float" setter="set_orientation_w" getter="get_orientation_w" default="0.0">
-			Scalar (W) component of the unit-quaternion orientation.
+		<member name="position_x_in_m" type="float" setter="set_position_x_in_m" getter="get_position_x_in_m" default="0.0">
+			Position along the AmfiTrack X axis, in meters.
+		</member>
+		<member name="position_y_in_m" type="float" setter="set_position_y_in_m" getter="get_position_y_in_m" default="0.0">
+			Position along the AmfiTrack Y axis, in meters.
+		</member>
+		<member name="position_z_in_m" type="float" setter="set_position_z_in_m" getter="get_position_z_in_m" default="0.0">
+			Position along the AmfiTrack Z axis (the vertical, "up" axis), in meters.
 		</member>
 	</members>
 </class>
