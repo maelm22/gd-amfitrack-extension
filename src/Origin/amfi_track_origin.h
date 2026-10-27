@@ -5,14 +5,17 @@
 #pragma pack(1)
 #include "lib_AmfiProt_Amfitrack.hpp"
 #pragma pack(pop)
+#include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/variant/vector3.hpp>
-#include <godot_cpp/classes/engine.hpp>
-
+#include <godot_cpp/classes/thread.hpp>
 #pragma pack(push)
 #pragma pack(1)
 #include "Amfitrack.hpp"
 #pragma pack(pop)
+#include <atomic>
+#include <chrono>
+#include <thread>
 class AMFITRACK;
 
 namespace godot {
@@ -21,18 +24,23 @@ class AmfiTrackOrigin : public Node3D {
 
 	AMFITRACK &amfi_track;
 
+private:
+	Ref<Thread> worker;
 	
 
 protected:
 	static void _bind_methods();
+	void _notification(int p_what);
 
 public:
 	AmfiTrackOrigin();
 	~AmfiTrackOrigin() override = default;
 	Signal UpdatedMainLoop;
 
-	bool current = false;
 	
+
+	void AmfitrackUpdate();
+
 	float world_scale = 1;
 	void _ready() override;
 	void _process(double delta) override;
@@ -48,5 +56,8 @@ public:
 
 	void set_world_scale(const float &value);
 	float get_world_scale() const;
+
+	std::atomic_bool active{false};
+	std::atomic_bool current{false};
 };
 } // namespace godot

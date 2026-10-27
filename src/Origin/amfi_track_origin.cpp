@@ -66,18 +66,47 @@ void AmfiTrackOrigin::_ready() {
 		amfi_track.initialize_amfitrack();
 		//amfi_track.start_amfitrack_task();
 		initialized = true;
+		active = true;
+		worker.instantiate();
+		worker->start(callable_mp(this, &AmfiTrackOrigin::AmfitrackUpdate), Thread::PRIORITY_NORMAL);
 	}
 
 	// You could initialise AMFITRACK here later.
+}
+
+
+void AmfiTrackOrigin::_notification(int p_what) {
+	// Prevents this from running in the editor, only during game mode. In Godot 4.3+ use Runtime classes.
+	if (Engine::get_singleton()->is_editor_hint()) {
+		return;
+	}
+
+	switch (p_what) {
+		case NOTIFICATION_READY: {
+			
+		} break;
+		case NOTIFICATION_EXIT_TREE: { // Thread must be disposed (or "joined"), for portability.
+			
+		} break;
+	}
 }
 
 void AmfiTrackOrigin::_process(double delta) {
 	// Suppress the unused-variable warning until delta is needed.
 	(void)delta;
 	// AMFITRACK polling can be added here later.
-	if (current && initialized) {
+	/*if (current && initialized) {
 		amfi_track.amfitrack_main_loop();
 		emit_signal("updatedMainLoop", delta);
+	}*/
+}
+
+void AmfiTrackOrigin::AmfitrackUpdate(){
+	while (active) {
+		if (current && initialized) {
+			amfi_track.amfitrack_main_loop();
+		}
+		std::this_thread::sleep_for(std::chrono::milliseconds(4));
 	}
 }
 
@@ -102,6 +131,14 @@ void AmfiTrackOrigin::_exit_tree() {
 	// We intentionally leave `initialized` set so that re-entering the tree or
 	// adding another origin reuses the already-initialized SDK instead of
 	// re-opening USB. The singleton is released automatically at process exit.
+	// 
+	active = false;
+	// Wait until it exits.
+	if (worker.is_valid()) {
+		worker->wait_to_finish();
+	}
+
+	worker.unref();
 }
 
 bool AmfiTrackOrigin::isDeviceActive(int id) const {
