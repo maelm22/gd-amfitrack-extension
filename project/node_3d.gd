@@ -8,5 +8,5 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta):
-	print("FPS: ", Engine.get_frames_per_second())
+	pass #print("FPS: ", Engine.get_frames_per_second())
 	

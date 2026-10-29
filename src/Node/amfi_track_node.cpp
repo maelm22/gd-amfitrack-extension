@@ -99,9 +99,9 @@ void AmfiTrackNode::UpdateRotation(
 			pose.orientation_x,
 			pose.orientation_w);
 
-	if (!q.is_finite() || q.length_squared() < 1e-12) {
-		return; // Skip invalid rotation.
-	}
+	//if (!q.is_finite() || q.length_squared() < 1e-12) {
+	//	return; // Skip invalid rotation.
+	//}
 
 	set_quaternion(q.normalized());
 }

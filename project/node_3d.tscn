@@ -1,7 +1,10 @@
-[gd_scene load_steps=14 format=3 uid="uid://bx7k6wka5el6q"]
+[gd_scene load_steps=20 format=3 uid="uid://bx7k6wka5el6q"]
 
 [ext_resource type="Script" uid="uid://dh4t3gv8upae8" path="res://node_3d.gd" id="1_a202f"]
 [ext_resource type="Script" uid="uid://ddb87io1vjcjw" path="res://amfi_track_node_2.gd" id="2_noarx"]
+[ext_resource type="PackedScene" uid="uid://jdgfouxot4a2" path="res://Demo game/Scenes/ball.tscn" id="3_a0tk4"]
+[ext_resource type="PackedScene" uid="uid://bmgl64ati8cyj" path="res://Demo game/Scenes/bat.tscn" id="3_r3fl7"]
+[ext_resource type="PackedScene" uid="uid://3l3cjoh8sm3n" path="res://Demo game/Scenes/target_dummy.tscn" id="5_jka67"]
 
 [sub_resource type="Gradient" id="Gradient_4xowi"]
 colors = PackedColorArray(0, 0, 0.5137255, 1, 1, 1, 1, 1)
@@ -24,9 +27,6 @@ sky_material = SubResource("ProceduralSkyMaterial_a0tk4")
 background_mode = 2
 sky = SubResource("Sky_r3fl7")
 
-[sub_resource type="BoxMesh" id="BoxMesh_4xowi"]
-size = Vector3(0.1, 0.1, 0.1)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4xowi"]
 albedo_color = Color(0, 0, 0, 1)
 
@@ -34,10 +34,24 @@ albedo_color = Color(0, 0, 0, 1)
 material = SubResource("StandardMaterial3D_4xowi")
 size = Vector3(0.05, 0.05, 0.05)
 
+[sub_resource type="CylinderMesh" id="CylinderMesh_jka67"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i5arm"]
+albedo_color = Color(0.84618354, 0.62580556, 0.35729596, 1)
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a202f"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_noarx"]
 material = SubResource("StandardMaterial3D_a202f")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jka67"]
+albedo_color = Color(0.34901962, 0.61960787, 1, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jka67"]
+size = Vector3(1.95, 0.445, 1.915)
 
 [node name="Node3D" type="Node3D"]
 script = ExtResource("1_a202f")
@@ -51,27 +65,54 @@ current = true
 [node name="AmfiTrackNode2" type="AmfiTrackNode" parent="AmfiTrackOrigin"]
 device_id = 3
 rotation_edit_mode = 1
+visible = false
 script = ExtResource("2_noarx")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="AmfiTrackOrigin/AmfiTrackNode2"]
-mesh = SubResource("BoxMesh_4xowi")
+[node name="bat" parent="AmfiTrackOrigin/AmfiTrackNode2" instance=ExtResource("3_r3fl7")]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="AmfiTrackOrigin"]
 mesh = SubResource("BoxMesh_a202f")
 
 [node name="AmfiTrackNode" type="AmfiTrackNode" parent="AmfiTrackOrigin"]
+movement_type = 1
 rotation_edit_mode = 1
 
+[node name="bat" parent="AmfiTrackOrigin/AmfiTrackNode" instance=ExtResource("3_r3fl7")]
+
 [node name="MeshInstance3D" type="MeshInstance3D" parent="AmfiTrackOrigin/AmfiTrackNode"]
-mesh = SubResource("BoxMesh_4xowi")
+visible = false
+mesh = SubResource("CylinderMesh_jka67")
+surface_material_override/0 = SubResource("StandardMaterial3D_i5arm")
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.9329975, 0.35988283, 0, -0.35988283, 0.9329975, 0, 0.40542185, 1.2301309)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.085449964, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28607878, 0)
 mesh = SubResource("PlaneMesh_noarx")
+surface_material_override/0 = SubResource("StandardMaterial3D_jka67")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, -0.74150777, 0.6709445, 0, -0.6709445, -0.74150777, 0, 0, 0)
 shadow_enabled = true
+
+[node name="ball" parent="." instance=ExtResource("3_a0tk4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.595, 0)
+
+[node name="target_dummy" parent="." instance=ExtResource("5_jka67")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34417617, -0.17790383, -0.29828656)
+
+[node name="target_dummy2" parent="." instance=ExtResource("5_jka67")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.41018432, -0.18650687, 0.15027201)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.30403143, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+shape = SubResource("BoxShape3D_jka67")
+
+[node name="target_dummy3" parent="." instance=ExtResource("5_jka67")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9552689, -0.18650687, 0.15027201)
+
+[node name="target_dummy4" parent="." instance=ExtResource("5_jka67")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46943718, -0.18650687, 0.4648373)
