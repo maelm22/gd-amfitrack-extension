@@ -68,8 +68,8 @@ jobs:
         run: |
           test -f godot-cpp/SConstruct
           test -f Library/amfitrack_cpp_SDK/Amfitrack.cpp
-          test -f Library/amfitrack_cpp_SDK/Amfitrack.hpp
-          test -f Library/amfitrack_cpp_SDK/lib/hidapi/hidapi/hidapi.h
+          test -f Library/amfitrack_cpp_SDK/Amfitrack.h
+          test -f Library/amfitrack_cpp_SDK/drv/drv_USB/hidapi/hidapi/hidapi.h
 
           echo "godot-cpp is present."
           echo "AMFITRACK SDK is present."
