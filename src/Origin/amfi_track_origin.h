@@ -11,7 +11,7 @@
 #include <godot_cpp/classes/thread.hpp>
 #pragma pack(push)
 #pragma pack(1)
-#include "Amfitrack.hpp"
+#include "Amfitrack.h"
 #pragma pack(pop)
 #include <atomic>
 #include <chrono>
