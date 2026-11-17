@@ -52,6 +52,14 @@ void AmfiTrackOrigin::_bind_methods() {
 			"set_current", "get_current");
 
 	ADD_SIGNAL(MethodInfo(
+			"device_connected",
+			PropertyInfo(Variant::INT, "device_id")));
+
+	ADD_SIGNAL(MethodInfo(
+			"device_disconnected",
+			PropertyInfo(Variant::INT, "device_id")));
+
+	ADD_SIGNAL(MethodInfo(
 			"updatedMainLoop",
 			PropertyInfo(Variant::FLOAT, "delta")));
 }
@@ -69,6 +77,10 @@ void AmfiTrackOrigin::_ready() {
 		active = true;
 		worker.instantiate();
 		worker->start(callable_mp(this, &AmfiTrackOrigin::AmfitrackUpdate), Thread::PRIORITY_NORMAL);
+	}
+
+	for (int device_id = 2; device_id <= 16; ++device_id) {
+		previous_device_active[device_id] = amfi_track.getDeviceActive(device_id);
 	}
 
 	// You could initialise AMFITRACK here later.
@@ -94,11 +106,24 @@ void AmfiTrackOrigin::_notification(int p_what) {
 void AmfiTrackOrigin::_process(double delta) {
 	// Suppress the unused-variable warning until delta is needed.
 	(void)delta;
-	// AMFITRACK polling can be added here later.
-	/*if (current && initialized) {
-		amfi_track.amfitrack_main_loop();
-		emit_signal("updatedMainLoop", delta);
-	}*/
+
+	if (initialized && current) {
+		update_device_state_signals();
+	}
+}
+
+void AmfiTrackOrigin::update_device_state_signals() {
+	for (int device_id = 2; device_id <= 16; ++device_id) {
+		const bool active_now = amfi_track.getDeviceActive(device_id);
+
+		if (active_now && !previous_device_active[device_id]) {
+			emit_signal("device_connected", device_id);
+		} else if (!active_now && previous_device_active[device_id]) {
+			emit_signal("device_disconnected", device_id);
+		}
+
+		previous_device_active[device_id] = active_now;
+	}
 }
 
 void AmfiTrackOrigin::AmfitrackUpdate(){

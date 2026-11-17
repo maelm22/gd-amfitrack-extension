@@ -26,7 +26,9 @@ class AmfiTrackOrigin : public Node3D {
 
 private:
 	Ref<Thread> worker;
-	
+	bool previous_device_active[17] = {};
+
+	void update_device_state_signals();
 
 protected:
 	static void _bind_methods();
@@ -36,8 +38,6 @@ public:
 	AmfiTrackOrigin();
 	~AmfiTrackOrigin() override = default;
 	Signal UpdatedMainLoop;
-
-	
 
 	void AmfitrackUpdate();
 
