@@ -1,10 +1,12 @@
-[gd_scene load_steps=20 format=3 uid="uid://bx7k6wka5el6q"]
+[gd_scene load_steps=22 format=3 uid="uid://bx7k6wka5el6q"]
 
 [ext_resource type="Script" uid="uid://dh4t3gv8upae8" path="res://node_3d.gd" id="1_a202f"]
 [ext_resource type="Script" uid="uid://ddb87io1vjcjw" path="res://amfi_track_node_2.gd" id="2_noarx"]
 [ext_resource type="PackedScene" uid="uid://jdgfouxot4a2" path="res://Demo game/Scenes/ball.tscn" id="3_a0tk4"]
 [ext_resource type="PackedScene" uid="uid://bmgl64ati8cyj" path="res://Demo game/Scenes/bat.tscn" id="3_r3fl7"]
 [ext_resource type="PackedScene" uid="uid://3l3cjoh8sm3n" path="res://Demo game/Scenes/target_dummy.tscn" id="5_jka67"]
+[ext_resource type="Script" uid="uid://in2msou6dssk" path="res://Demo game/Scripts/pointcounter.gd" id="6_i5arm"]
+[ext_resource type="PackedScene" uid="uid://c0c00gnehl2av" path="res://Demo game/Scenes/ballspawner.tscn" id="6_wc5p8"]
 
 [sub_resource type="Gradient" id="Gradient_4xowi"]
 colors = PackedColorArray(0, 0, 0.5137255, 1, 1, 1, 1, 1)
@@ -54,6 +56,7 @@ albedo_color = Color(0.34901962, 0.61960787, 1, 1)
 size = Vector3(1.95, 0.445, 1.915)
 
 [node name="Node3D" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2520851, 0)
 script = ExtResource("1_a202f")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -61,6 +64,7 @@ environment = SubResource("Environment_4xowi")
 
 [node name="AmfiTrackOrigin" type="AmfiTrackOrigin" parent="."]
 current = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.63176334, 0)
 
 [node name="AmfiTrackNode2" type="AmfiTrackNode" parent="AmfiTrackOrigin"]
 device_id = 3
@@ -97,7 +101,7 @@ transform = Transform3D(1, 0, 0, 0, -0.74150777, 0.6709445, 0, -0.6709445, -0.74
 shadow_enabled = true
 
 [node name="ball" parent="." instance=ExtResource("3_a0tk4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.595, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5949999, 0)
 
 [node name="target_dummy" parent="." instance=ExtResource("5_jka67")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34417617, -0.17790383, -0.29828656)
@@ -116,3 +120,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9552689, -0.18650687, 0.150
 
 [node name="target_dummy4" parent="." instance=ExtResource("5_jka67")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46943718, -0.18650687, 0.4648373)
+
+[node name="Pointcounter" type="RichTextLabel" parent="."]
+offset_right = 73.0
+offset_bottom = 40.0
+text = "Points:"
+script = ExtResource("6_i5arm")
+
+[node name="game_manager" type="Node" parent="."]
+
+[node name="ballspawner" parent="." instance=ExtResource("6_wc5p8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+
+[connection signal="get_point" from="AmfiTrackOrigin/AmfiTrackNode2/bat" to="Pointcounter" method="_on_bat_get_point"]

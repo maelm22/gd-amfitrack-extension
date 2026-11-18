@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3 uid="uid://c0c00gnehl2av"]
+
+[ext_resource type="Script" uid="uid://bllsuufwd8tu8" path="res://Demo game/Scripts/ballspawner.gd" id="1_qvror"]
+[ext_resource type="Script" uid="uid://b1y7yvxjxoyuq" path="res://Demo game/Scripts/spawn_timer.gd" id="2_6eob8"]
+
+[node name="ballspawner" type="Node3D"]
+script = ExtResource("1_qvror")
+
+[node name="SpawnTimer" type="Timer" parent="."]
+autostart = true
+script = ExtResource("2_6eob8")
+
+[connection signal="timeout" from="SpawnTimer" to="." method="_on_spawn_timer_timeout"]

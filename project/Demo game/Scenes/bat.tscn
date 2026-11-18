@@ -14,14 +14,6 @@ size = Vector3(0.55, 0.08, 1.4241407)
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
 script = ExtResource("1_5a84r")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03642392)
-shape = SubResource("CylinderShape3D_e4v3x")
-
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5973482)
-shape = SubResource("BoxShape3D_e4v3x")
-
 [node name="pingpongbat" parent="." instance=ExtResource("1_kpe3m")]
 transform = Transform3D(12.75, 0, 0, 0, 12.75, 0, 0, 0, 12.75, 0, 0, 0)
 
@@ -30,5 +22,25 @@ transform = Transform3D(12.75, 0, 0, 0, 12.75, 0, 0, 0, 12.75, 0, 0, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03642392)
 shape = SubResource("CylinderShape3D_e4v3x")
+
+[node name="RigidBody3D" type="RigidBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RigidBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03642392)
+shape = SubResource("CylinderShape3D_e4v3x")
+
+[node name="RigidBody3D2" type="RigidBody3D" parent="."]
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="RigidBody3D2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5973483)
+shape = SubResource("BoxShape3D_e4v3x")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03642392)
+shape = SubResource("CylinderShape3D_e4v3x")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5973483)
+shape = SubResource("BoxShape3D_e4v3x")
 
 [connection signal="body_entered" from="Area3D" to="." method="_on_area_3d_body_entered"]
