@@ -15,7 +15,8 @@ amfitrack_dir = os.path.join(
 
 hidapi_dir = os.path.join(
     amfitrack_dir,
-    "lib",
+    "drv",
+    "drv_USB",
     "hidapi",
 )
 
@@ -135,6 +136,21 @@ else:
     )
 
 # ---------------------------------------------------------------------------
+# AMFITRACK SDK compile definitions
+# ---------------------------------------------------------------------------
+
+# The SDK gates its USB backend and background-thread code paths behind
+# these macros (its CMake project sets both as PUBLIC definitions with
+# options ON by default). Without them <thread> is never included in
+# Amfitrack.cpp and the USB driver is not wired in.
+env.AppendUnique(
+    CPPDEFINES=[
+        "USE_USB",
+        "USE_THREAD_BASED",
+    ]
+)
+
+# ---------------------------------------------------------------------------
 # Include directories
 # ---------------------------------------------------------------------------
 
@@ -151,8 +167,10 @@ env.AppendUnique(
             "lib",
             "lib_generic_parameter",
         ),
-        os.path.join(amfitrack_dir, "lib", "lib_macro"),
-        os.path.join(amfitrack_dir, "lib", "lib_queue"),
+        os.path.join(amfitrack_dir, "lib", "lib_fifo"),
+        os.path.join(amfitrack_dir, "lib", "lib_log"),
+        os.path.join(amfitrack_dir, "lib", "lib_time"),
+        os.path.join(amfitrack_dir, "drv", "drv_USB"),
         os.path.join(hidapi_dir, "hidapi"),
     ]
 )
@@ -190,16 +208,13 @@ if not os.path.isfile(origin_source):
 
 amfitrack_sources = [
     os.path.join(amfitrack_dir, "Amfitrack.cpp"),
-    os.path.join(
-        amfitrack_dir,
-        "src",
-        "AmfitrackNode.cpp",
-    ),
-    os.path.join(
-        amfitrack_dir,
-        "src",
-        "usb_connection.cpp",
-    ),
+    os.path.join(amfitrack_dir, "src", "Amfitrack_Devices.cpp"),
+    os.path.join(amfitrack_dir, "src", "Amfitrack_Sensor.cpp"),
+    os.path.join(amfitrack_dir, "src", "Amfitrack_Source.cpp"),
+    os.path.join(amfitrack_dir, "src", "Amfitrack_callbacks.cpp"),
+    os.path.join(amfitrack_dir, "src", "Amfitrack_config.cpp"),
+    os.path.join(amfitrack_dir, "src", "Amfitrack_resetinfo.cpp"),
+    os.path.join(amfitrack_dir, "src", "Amfitrack_task.cpp"),
     os.path.join(
         amfitrack_dir,
         "lib",
@@ -222,19 +237,31 @@ amfitrack_sources = [
         amfitrack_dir,
         "lib",
         "lib_crc",
-        "lib_CRC.c",
+        "lib_CRC.cpp",
     ),
     os.path.join(
         amfitrack_dir,
         "lib",
         "lib_generic_parameter",
-        "lib_Generic_Parameter.c",
+        "lib_Generic_Parameter.cpp",
     ),
     os.path.join(
         amfitrack_dir,
         "lib",
-        "lib_queue",
-        "lib_Queue.c",
+        "lib_log",
+        "lib_log.cpp",
+    ),
+    os.path.join(
+        amfitrack_dir,
+        "lib",
+        "lib_time",
+        "lib_time.cpp",
+    ),
+    os.path.join(
+        amfitrack_dir,
+        "drv",
+        "drv_USB",
+        "HID_Monitor.cpp",
     ),
 ]
 

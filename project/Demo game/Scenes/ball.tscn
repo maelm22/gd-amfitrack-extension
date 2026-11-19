@@ -1,0 +1,27 @@
+[gd_scene load_steps=6 format=3 uid="uid://jdgfouxot4a2"]
+
+[ext_resource type="Script" uid="uid://p0viphujlu8" path="res://Demo game/Scripts/ball.gd" id="1_m5gq2"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ck6q2"]
+bounce = 0.3
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_m5gq2"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_0x3vo"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ck6q2"]
+albedo_color = Color(0.5083096, 0.80636156, 0.93910944, 1)
+
+[node name="ball" type="RigidBody3D" groups=["balls"]]
+physics_material_override = SubResource("PhysicsMaterial_ck6q2")
+gravity_scale = 0.2
+script = ExtResource("1_m5gq2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+shape = SubResource("SphereShape3D_m5gq2")
+debug_fill = false
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CollisionShape3D"]
+mesh = SubResource("SphereMesh_0x3vo")
+surface_material_override/0 = SubResource("StandardMaterial3D_ck6q2")

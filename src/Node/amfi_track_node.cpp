@@ -99,9 +99,9 @@ void AmfiTrackNode::UpdateRotation(
 			pose.orientation_x,
 			pose.orientation_w);
 
-	if (!q.is_finite() || q.length_squared() < 1e-12) {
-		return; // Skip invalid rotation.
-	}
+	//if (!q.is_finite() || q.length_squared() < 1e-12) {
+	//	return; // Skip invalid rotation.
+	//}
 
 	set_quaternion(q.normalized());
 }
@@ -119,10 +119,16 @@ void AmfiTrackNode::_ready() {
 		return;
 	}
 	origin = parent;
-	origin->connect("updatedMainLoop",
-			callable_mp(this, &AmfiTrackNode::UpdatePositionandRotation));
+	//origin->connect("updatedMainLoop",callable_mp(this, &AmfiTrackNode::UpdatePositionandRotation));
 
 	set_rotation_edit_mode(Node3D::ROTATION_EDIT_MODE_QUATERNION);
+}
+
+void AmfiTrackNode::_process(double delta){
+	if (Engine::get_singleton()->is_editor_hint()) {
+		return;
+	}
+	UpdatePositionandRotation(delta);
 }
 
 void AmfiTrackNode::_exit_tree() {
