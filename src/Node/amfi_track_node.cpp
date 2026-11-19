@@ -219,6 +219,16 @@ Ref<AmfitrackSensorMeasurement> AmfiTrackNode::getSensor() const {
     return sensor;
 }
 
+PackedStringArray AmfiTrackNode::_get_configuration_warnings() const {
+	PackedStringArray warning;
 
+	Node *parent = get_parent();
+
+	if (Object::cast_to<AmfiTrackOrigin>(parent) == nullptr) {
+		warning.append("AmfiTrackNode must be a child of an AmfiTrackOrigin");
+	}
+
+	return warning;
+}
 
 } // namespace godot

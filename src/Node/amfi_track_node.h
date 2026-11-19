@@ -6,6 +6,7 @@
 #include "godot_cpp/variant/vector3.hpp"
 
 #include <godot_cpp/classes/ref.hpp>
+#include <godot_cpp/variant/packed_string_array.hpp>
 
 
 namespace godot {
@@ -63,6 +64,8 @@ public:
 	Ref<AmfitrackImu> getImu() const;
 	Ref<AmfitrackPose> getPose() const;
 	Ref<AmfitrackSensorMeasurement> getSensor() const;
+
+	PackedStringArray _get_configuration_warnings() virtual const;
 
 };
 } //namespace godot
