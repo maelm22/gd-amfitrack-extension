@@ -1,12 +1,15 @@
-[gd_scene load_steps=22 format=3 uid="uid://bx7k6wka5el6q"]
+[gd_scene load_steps=23 format=3 uid="uid://bx7k6wka5el6q"]
 
 [ext_resource type="Script" uid="uid://dh4t3gv8upae8" path="res://node_3d.gd" id="1_a202f"]
-[ext_resource type="Script" uid="uid://ddb87io1vjcjw" path="res://amfi_track_node_2.gd" id="2_noarx"]
 [ext_resource type="PackedScene" uid="uid://jdgfouxot4a2" path="res://Demo game/Scenes/ball.tscn" id="3_a0tk4"]
 [ext_resource type="PackedScene" uid="uid://bmgl64ati8cyj" path="res://Demo game/Scenes/bat.tscn" id="3_r3fl7"]
 [ext_resource type="PackedScene" uid="uid://3l3cjoh8sm3n" path="res://Demo game/Scenes/target_dummy.tscn" id="5_jka67"]
 [ext_resource type="Script" uid="uid://in2msou6dssk" path="res://Demo game/Scripts/pointcounter.gd" id="6_i5arm"]
 [ext_resource type="PackedScene" uid="uid://c0c00gnehl2av" path="res://Demo game/Scenes/ballspawner.tscn" id="6_wc5p8"]
+[ext_resource type="Script" uid="uid://bg38fv55p06cw" path="res://game_manager.gd" id="7_4arys"]
+[ext_resource type="PackedScene" uid="uid://b6h552lhxy8y6" path="res://Demo game/Scenes/pause_menu.tscn" id="8_jsk3o"]
+[ext_resource type="PackedScene" uid="uid://cu2qbqeakxkfm" path="res://Demo game/Scenes/countdown.tscn" id="10_6iypd"]
+[ext_resource type="PackedScene" uid="uid://dr6v3kl8mdqaa" path="res://Demo game/Scenes/game_over_screen.tscn" id="11_tereu"]
 
 [sub_resource type="Gradient" id="Gradient_4xowi"]
 colors = PackedColorArray(0, 0, 0.5137255, 1, 1, 1, 1, 1)
@@ -36,14 +39,6 @@ albedo_color = Color(0, 0, 0, 1)
 material = SubResource("StandardMaterial3D_4xowi")
 size = Vector3(0.05, 0.05, 0.05)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_jka67"]
-top_radius = 0.05
-bottom_radius = 0.05
-height = 0.1
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i5arm"]
-albedo_color = Color(0.84618354, 0.62580556, 0.35729596, 1)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a202f"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_noarx"]
@@ -56,7 +51,6 @@ albedo_color = Color(0.34901962, 0.61960787, 1, 1)
 size = Vector3(1.95, 0.445, 1.915)
 
 [node name="Node3D" type="Node3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2520851, 0)
 script = ExtResource("1_a202f")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -64,29 +58,14 @@ environment = SubResource("Environment_4xowi")
 
 [node name="AmfiTrackOrigin" type="AmfiTrackOrigin" parent="."]
 current = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.63176334, 0)
-
-[node name="AmfiTrackNode2" type="AmfiTrackNode" parent="AmfiTrackOrigin"]
-device_id = 3
-rotation_edit_mode = 1
-visible = false
-script = ExtResource("2_noarx")
-
-[node name="bat" parent="AmfiTrackOrigin/AmfiTrackNode2" instance=ExtResource("3_r3fl7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12443781, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="AmfiTrackOrigin"]
 mesh = SubResource("BoxMesh_a202f")
 
 [node name="AmfiTrackNode" type="AmfiTrackNode" parent="AmfiTrackOrigin"]
-movement_type = 1
-rotation_edit_mode = 1
 
 [node name="bat" parent="AmfiTrackOrigin/AmfiTrackNode" instance=ExtResource("3_r3fl7")]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="AmfiTrackOrigin/AmfiTrackNode"]
-visible = false
-mesh = SubResource("CylinderMesh_jka67")
-surface_material_override/0 = SubResource("StandardMaterial3D_i5arm")
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.9329975, 0.35988283, 0, -0.35988283, 0.9329975, 0, 0.40542185, 1.2301309)
@@ -128,8 +107,22 @@ text = "Points:"
 script = ExtResource("6_i5arm")
 
 [node name="game_manager" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("7_4arys")
 
 [node name="ballspawner" parent="." instance=ExtResource("6_wc5p8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
-[connection signal="get_point" from="AmfiTrackOrigin/AmfiTrackNode2/bat" to="Pointcounter" method="_on_bat_get_point"]
+[node name="Pause menu" parent="." instance=ExtResource("8_jsk3o")]
+process_mode = 2
+visible = false
+
+[node name="countdown" parent="." instance=ExtResource("10_6iypd")]
+
+[node name="game_over_screen" parent="." instance=ExtResource("11_tereu")]
+visible = false
+
+[connection signal="send_points" from="Pointcounter" to="game_over_screen" method="_on_pointcounter_send_points"]
+[connection signal="pause" from="game_manager" to="Pause menu" method="_on_game_manager_pause"]
+[connection signal="timeout" from="countdown" to="game_over_screen" method="_on_countdown_timeout"]
+[connection signal="get_points" from="game_over_screen" to="Pointcounter" method="_on_game_over_screen_get_points"]

@@ -12,7 +12,7 @@ bounce = 0.3
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ck6q2"]
 albedo_color = Color(0.5083096, 0.80636156, 0.93910944, 1)
 
-[node name="ball" type="RigidBody3D"]
+[node name="ball" type="RigidBody3D" groups=["balls"]]
 physics_material_override = SubResource("PhysicsMaterial_ck6q2")
 gravity_scale = 0.2
 script = ExtResource("1_m5gq2")
