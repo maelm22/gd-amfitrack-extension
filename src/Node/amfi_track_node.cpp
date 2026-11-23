@@ -73,7 +73,11 @@ void AmfiTrackNode::UpdatePosition(
 		return;
 	}
 	if (origin != nullptr) {
-		next_position *= origin->get_world_scale();
+		const float world_scale = origin->get_world_scale();
+		if (!std::isfinite(world_scale)) {
+			return;
+		}
+		next_position *= world_scale;
 	}
 	real_t distance = get_position().distance_to(next_position);
 	if (distance <= threshold) {
@@ -99,9 +103,9 @@ void AmfiTrackNode::UpdateRotation(
 			pose.orientation_x,
 			pose.orientation_w);
 
-	//if (!q.is_finite() || q.length_squared() < 1e-12) {
-	//	return; // Skip invalid rotation.
-	//}
+	if (!q.is_finite() || q.length_squared() < 1e-12) {
+		return;
+	}
 
 	set_quaternion(q.normalized());
 }

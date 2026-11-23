@@ -66,7 +66,7 @@ public:
 	Ref<AmfitrackPose> getPose() const;
 	Ref<AmfitrackSensorMeasurement> getSensor() const;
 
-	PackedStringArray _get_configuration_warnings() virtual const;
+	virtual PackedStringArray _get_configuration_warnings() const override;
 
 };
 } //namespace godot

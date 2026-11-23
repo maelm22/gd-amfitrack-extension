@@ -7,7 +7,7 @@
 #include "lib_AmfiProt_Amfitrack.hpp"
 
 #include <godot_cpp/core/class_db.hpp>
-#include <godot_cpp/variant/utility_functions.hpp>
+#include <cmath>
 
 // The SDK's protocol headers force #pragma pack(1) without restoring it.
 // Preset pack(1) so their pragma is a no-op (suppresses -Wpragma-pack) and
@@ -64,14 +64,16 @@ void AmfiTrackOrigin::_ready() {
 
 	if (!initialized) {
 		amfi_track.initialize_amfitrack();
-		//amfi_track.start_amfitrack_task();
 		initialized = true;
-		active = true;
+	}
+
+	active = true;
+	if (!worker.is_valid()) {
 		worker.instantiate();
 		worker->start(callable_mp(this, &AmfiTrackOrigin::AmfitrackUpdate), Thread::PRIORITY_NORMAL);
 	}
 
-	// You could initialise AMFITRACK here later.
+	
 }
 
 
@@ -119,6 +121,9 @@ bool AmfiTrackOrigin::get_current() const {
 }
 
 void AmfiTrackOrigin::set_world_scale(const float &value) {
+	if (!std::isfinite(value)) {
+		return;
+	}
 	world_scale = value;
 }
 
@@ -133,6 +138,7 @@ void AmfiTrackOrigin::_exit_tree() {
 	// re-opening USB. The singleton is released automatically at process exit.
 	// 
 	active = false;
+	current = false;
 	// Wait until it exits.
 	if (worker.is_valid()) {
 		worker->wait_to_finish();

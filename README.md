@@ -27,6 +27,21 @@ This extension exposes the functionality of the AmfiTrack SDK through a Godot-fr
  
 - Windows
 - Linux
+
+### Linux USB permissions
+
+The AmfiTrack Source and Hub use HID devices and are not normally readable by
+a regular desktop user. Install the included udev rule before running Godot:
+
+```bash
+sudo cp 99-amfitrack.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+```
+
+Unplug and reconnect both devices after installing the rule. Re-login or
+restart the Godot session if the devices were already connected.
+
  
 ## Dependencies
  
