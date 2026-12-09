@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="godot cpp template"
+run/main_scene="uid://2sy3rs810x4k"
 config/features=PackedStringArray("4.5", "Forward Plus")
 run/max_fps=256
 config/icon="res://icon.svg"

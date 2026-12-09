@@ -7,6 +7,7 @@
 [node name="TestScene" type="Node3D"]
 
 [node name="AmfiTrackOrigin" type="AmfiTrackOrigin" parent="."]
+current = true
 
 [node name="AmfiTrackNode" type="AmfiTrackNode" parent="AmfiTrackOrigin"]
 
@@ -19,4 +20,4 @@ shape = SubResource("BoxShape3D_6adnx")
 mesh = SubResource("BoxMesh_uhqqe")
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5380125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5173042)
