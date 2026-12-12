@@ -10,6 +10,8 @@
 #include "Origin/amfi_track_origin.h"
 #include "Variables/variables.h"
 
+#include "Amfitrack.h"
+
 using namespace godot;
 
 void initialize_gdextension_types(ModuleInitializationLevel p_level) {
@@ -27,7 +29,13 @@ void initialize_gdextension_types(ModuleInitializationLevel p_level) {
 
 void uninitialize_gdextension_types(ModuleInitializationLevel p_level) {
 	if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
+		return;
 	}
+
+	// Stop the SDK's background thread and close USB handles when the
+	// extension is unloaded (editor reload or shutdown). stop_task() is
+	// idempotent, so this is safe even when no origin ever started it.
+	AMFITRACK::getInstance().stop_task();
 }
 
 extern "C" {

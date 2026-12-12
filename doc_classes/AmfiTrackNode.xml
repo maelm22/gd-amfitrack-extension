@@ -4,15 +4,15 @@
 		Moves a Node3D to match the tracked position and orientation of a single AmfiTrack sensor.
 	</brief_description>
 	<description>
-		AmfiTrackNode is the per-sensor tracker. It must be a [b]direct child[/b] of an [AmfiTrackOrigin]. On entry to the tree it verifies its parent is an [AmfiTrackOrigin] (pushing an error otherwise) and connects to the origin's [signal AmfiTrackOrigin.updatedMainLoop] signal.
-
-		Each time that signal fires (once per frame while the origin's [member AmfiTrackOrigin.current] is [code]true[/code]), this node reads the latest pose for [member device_id] and updates its transform:
+		AmfiTrackNode is the per-sensor tracker. It must be a [b]direct child[/b] of an [AmfiTrackOrigin] (pushing an error otherwise). On each processed frame it reads a fresh, mutex-protected snapshot of the device pose for [member device_id] from the SDK and updates its transform. When the device is not present, the node keeps its last transform.
 		- [b]Position[/b] — the AmfiTrack frame is Z-up; the node re-expresses it in Godot's Y-up frame, in meters.
 		- [b]Orientation[/b] — the sensor's unit quaternion is applied to the node.
 
 		How the node reaches the target position is controlled by [member movement type]:
 		- [b]Teleport[/b] (default): snaps directly to the target position each update.
-		- [b]MoveToward[/b]: moves toward the target at a fixed speed (2 m/s) scaled by the frame delta, for smooth motion.
+		- [b]MoveToward[/b]: moves toward the target at [member move_speed] meters per second, scaled by the frame delta, for smooth motion.
+
+		The node emits [signal tracking_lost] and [signal tracking_recovered] when the device's pose state crosses the tracking boundary (only [code]POSE_STATE_TRACKING[/code] counts as tracked).
 
 		[member threshold] suppresses very small position changes (in meters): if the target is within [member threshold] of the current position, no position update is applied. Set it to [code]0[/code] to update every frame.
 
@@ -40,15 +40,30 @@
 			</description>
 		</method>
 	</methods>
+	<signals>
+		<signal name="tracking_lost">
+			<description>
+				Emitted once when the device's pose state leaves [code]POSE_STATE_TRACKING[/code] (e.g. tracking is lost, or the state becomes uncertain or is calibrating).
+			</description>
+		</signal>
+		<signal name="tracking_recovered">
+			<description>
+				Emitted once when the device's pose state enters [code]POSE_STATE_TRACKING[/code] from any other state.
+			</description>
+		</signal>
+	</signals>
 	<members>
 		<member name="device_id" type="int" setter="set_id" getter="get_id" default="2">
 			The AmfiTrack sensor ID to track, from [code]2[/code] to [code]16[/code]. Values outside this range are ignored (the previous value is kept).
 		</member>
-		<member name="movement type" type="int" setter="set_movement_type" getter="get_movement_type" default="0">
+		<member name="movement_type" type="int" setter="set_movement_type" getter="get_movement_type" default="0">
 			How the node reaches the target position. [code]0[/code] = Teleport (snap to target each update), [code]1[/code] = MoveToward (smooth motion at a fixed speed).
 		</member>
 		<member name="threshold" type="float" setter="set_threshold" getter="get_threshold" default="0.01">
 			Minimum distance, in meters, the target must be from the current position before a position update is applied. Set to [code]0[/code] to update every frame.
+		</member>
+		<member name="move_speed" type="float" setter="set_move_speed" getter="get_move_speed" default="2.0">
+			Speed in meters per second used by [member movement_type] [code]MoveToward[/code]. Negative values are clamped to [code]0[/code]. Ignored when [member movement_type] is [code]Teleport[/code].
 		</member>
 	</members>
 </class>

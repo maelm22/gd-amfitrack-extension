@@ -1,14 +1,14 @@
 #pragma once
-#include "amfi_track_origin.h"
-#include "Variables/variables.h"
-#include "godot_cpp/classes/engine.hpp"
-#include "godot_cpp/classes/node3d.hpp"
-#include "godot_cpp/variant/vector3.hpp"
 
+#include "Origin/amfi_track_origin.h"
+#include "Variables/variables.h"
+
+#include <godot_cpp/classes/engine.hpp>
+#include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/classes/ref.hpp>
 
-
 namespace godot {
+
 enum class DeviceId : int {
 	Device2 = 2,
 	Device3 = 3,
@@ -32,6 +32,8 @@ enum class MovementType : int {
 	MoveToward,
 };
 
+// Per-sensor tracker. Must be a direct child of an AmfiTrackOrigin, which
+// owns the SDK session and the snapshot this node reads each frame.
 class AmfiTrackNode : public Node3D {
 	GDCLASS(AmfiTrackNode, Node3D);
 
@@ -42,19 +44,24 @@ private:
 	AmfiTrackOrigin *origin = nullptr;
 	DeviceId id = DeviceId::Device2;
 	MovementType movementType = MovementType::Teleport;
-	float threshold = 0.01;
-	void setId(int newID);
+	float threshold = 0.01f;
+	float move_speed = 2.0f;
+
+	// Tracks whether the device was in POSE_STATE_TRACKING on the previous
+	// processed frame, to emit tracking_lost/tracking_recovered on transitions.
+	bool was_tracking = false;
+
+	void setId(int new_id);
 	int getID() const;
-	void setThreshold(float nextThreshold);
+	void setThreshold(float next_threshold);
 	float getThreshold() const;
+	void setMoveSpeed(float value);
+	float getMoveSpeed() const;
 	int getMovementType() const;
-	void setMovementType(int newMovementType);
-	void UpdatePosition(
-			const lib_AmfiProt_Amfitrack_Pose_t &pose,
-			double delta);
-	void UpdateRotation(
-			const lib_AmfiProt_Amfitrack_Pose_t &pose);
-	void UpdatePositionandRotation(double delta);
+	void setMovementType(int new_movement_type);
+
+	void UpdatePosition(const Pose_t &pose, double delta);
+	void UpdateRotation(const Pose_t &pose);
 
 public:
 	void _ready() override;
@@ -64,6 +71,6 @@ public:
 	Ref<AmfitrackImu> getImu() const;
 	Ref<AmfitrackPose> getPose() const;
 	Ref<AmfitrackSensorMeasurement> getSensor() const;
-
 };
-} //namespace godot
+
+} // namespace godot
