@@ -3,7 +3,6 @@
 #include "Origin/amfi_track_origin.h"
 
 #include <godot_cpp/core/class_db.hpp>
-#include <godot_cpp/core/method_info.hpp>
 #include <godot_cpp/core/object.hpp>
 #include <godot_cpp/core/property_info.hpp>
 #include <godot_cpp/variant/quaternion.hpp>

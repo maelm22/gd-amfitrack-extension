@@ -110,8 +110,14 @@ print("C compiler: {}".format(env.subst("$CC")))
 print("C++ compiler: {}".format(env.subst("$CXX")))
 
 # ---------------------------------------------------------------------------
-# C++20
+# C++17
 # ---------------------------------------------------------------------------
+#
+# Nothing in the extension, the AMFITRACK SDK, or godot-cpp requires C++20.
+# godot-cpp's own SConstruct defaults to C++17, and Apple's libc++ has a
+# broken static_assert in <format> headers when compiled with -std=c++20
+# (sizeof(__parsed_specifications) evaluates to 14 instead of 16), which
+# breaks the macOS build. C++17 avoids it.
 
 cxx_command = os.path.basename(str(env.subst("$CXX"))).lower()
 using_msvc = cxx_command in [
@@ -124,14 +130,14 @@ using_msvc = cxx_command in [
 if using_msvc:
     env.AppendUnique(
         CXXFLAGS=[
-            "/std:c++20",
+            "/std:c++17",
             "/permissive-",
         ]
     )
 else:
     env.AppendUnique(
         CXXFLAGS=[
-            "-std=c++20",
+            "-std=c++17",
         ]
     )
 

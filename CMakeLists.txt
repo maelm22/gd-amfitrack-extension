@@ -26,8 +26,10 @@ set(
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# The AMFITRACK SDK currently requires C++20.
-set(CMAKE_CXX_STANDARD 20)
+# C++17: nothing in the extension, the AMFITRACK SDK, or godot-cpp requires
+# C++20, and Apple's libc++ has a broken <format> static_assert under
+# -std=c++20 that breaks the macOS build (see SConstruct for details).
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -185,7 +187,7 @@ add_library(
 target_compile_features(
     ${LIBNAME}
     PRIVATE
-        cxx_std_20
+        cxx_std_17
 )
 
 # The SDK currently does not publish all of its include paths as PUBLIC
@@ -234,7 +236,7 @@ endif()
 set_target_properties(
     ${LIBNAME}
     PROPERTIES
-        CXX_STANDARD 20
+        CXX_STANDARD 17
         CXX_STANDARD_REQUIRED ON
         CXX_EXTENSIONS OFF
 
