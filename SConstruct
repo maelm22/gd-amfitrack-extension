@@ -361,14 +361,16 @@ elif env["platform"] == "macos":
         ]
     )
 
+elif env["platform"] == "macos":
+# Each "-framework X" must stay a single list item: AppendUnique
+# de-duplicates identical items, which would strip the repeated
+# "-framework" tokens from a paired list and produce a malformed
+# link command ("no such file or directory: 'CoreFoundation'").
     env.AppendUnique(
         LINKFLAGS=[
-            "-framework",
-            "IOKit",
-            "-framework",
-            "CoreFoundation",
-            "-framework",
-            "AppKit",
+            "-framework IOKit",
+            "-framework CoreFoundation",
+            "-framework AppKit",
         ]
     )
 
