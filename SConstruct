@@ -113,11 +113,8 @@ print("C++ compiler: {}".format(env.subst("$CXX")))
 # C++17
 # ---------------------------------------------------------------------------
 #
-# Nothing in the extension, the AMFITRACK SDK, or godot-cpp requires C++20.
-# godot-cpp's own SConstruct defaults to C++17, and Apple's libc++ has a
-# broken static_assert in <format> headers when compiled with -std=c++20
-# (sizeof(__parsed_specifications) evaluates to 14 instead of 16), which
-# breaks the macOS build. C++17 avoids it.
+# Nothing in the extension, the AMFITRACK SDK, or godot-cpp requires C++20;
+# godot-cpp's own SConstruct defaults to C++17, so we match it.
 
 cxx_command = os.path.basename(str(env.subst("$CXX"))).lower()
 using_msvc = cxx_command in [
@@ -163,7 +160,6 @@ env.AppendUnique(
 env.AppendUnique(
     CPPPATH=[
         "src",
-        os.path.join("src", "Origin"),
         amfitrack_dir,
         os.path.join(amfitrack_dir, "src"),
         os.path.join(amfitrack_dir, "lib", "amfiprotapi"),
@@ -342,36 +338,6 @@ elif env["platform"] == "linux":
     # Requires pkg-config and libudev development files in CI.
     env.ParseConfig(
         "pkg-config --cflags --libs libudev"
-    )
-
-elif env["platform"] == "macos":
-    hidapi_source = find_first_existing(
-        [
-            os.path.join(
-                hidapi_dir,
-                "mac",
-                "hid.c",
-            ),
-            os.path.join(
-                hidapi_dir,
-                "src",
-                "mac",
-                "hid.c",
-            ),
-        ]
-    )
-
-elif env["platform"] == "macos":
-# Each "-framework X" must stay a single list item: AppendUnique
-# de-duplicates identical items, which would strip the repeated
-# "-framework" tokens from a paired list and produce a malformed
-# link command ("no such file or directory: 'CoreFoundation'").
-    env.AppendUnique(
-        LINKFLAGS=[
-            "-framework IOKit",
-            "-framework CoreFoundation",
-            "-framework AppKit",
-        ]
     )
 
 else:

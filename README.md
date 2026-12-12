@@ -12,7 +12,7 @@ This extension exposes the functionality of the AmfiTrack SDK through a Godot-fr
 - ✅ Real-time movement and tracking data
 - ✅ Tracking-state signals (`tracking_lost` / `tracking_recovered`)
 - ✅ High-performance C++ backend with mutex-protected device snapshots
-- ✅ Cross-platform: Windows, Linux, macOS
+- ✅ Cross-platform: Windows and Linux
 - ✅ Easy integration into existing Godot projects
 
 ## Requirements
@@ -29,7 +29,8 @@ This extension exposes the functionality of the AmfiTrack SDK through a Godot-fr
 
 - Windows (x86_64, x86_32)
 - Linux (x86_64; requires `libudev` development files)
-- macOS (universal: arm64 + x86_64)
+
+macOS is not currently supported: the AMFITRACK SDK's HIDAPI backend builds, but the macOS toolchain chain (Apple libc++ `<format>` assert under C++20, CoreFoundation/IOKit framework linking) has proven unreliable. Contributions welcome.
 
 ## Dependencies
 
@@ -55,16 +56,13 @@ Common variations:
 ```sh
 # Linux (requires pkg-config and libudev-dev)
 scons platform=linux arch=x86_64 target=template_release
-
-# macOS universal binary
-scons platform=macos arch=universal target=template_release
 ```
 
 The built library is written to `bin/<platform>/` and copied into `project/bin/<platform>/` so the bundled demo project picks it up automatically.
 
 A CMake build is also available (`cmake -B build && cmake --build build`), but SCons is the primary and tested path.
 
-> **Note:** the project builds as C++17. Apple's libc++ has a broken `<format>` static assert under `-std=c++20` that breaks macOS builds, and nothing in the dependency stack requires C++20.
+> **Note:** the project builds as C++17, which is godot-cpp's default; nothing in the extension, the SDK, or godot-cpp requires C++20.
 
 ## Usage
 
