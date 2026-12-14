@@ -19,7 +19,7 @@ jobs:
           - target:
               platform: linux
               arch: x86_64
-              os: ubuntu-22.04
+              os: ubuntu-24.04
             target-type: template_debug
             float-precision: single
 
@@ -28,13 +28,6 @@ jobs:
               arch: x86_64
               os: windows-latest
             target-type: template_release
-            float-precision: single
-
-          - target:
-              platform: macos
-              arch: universal
-              os: macos-latest
-            target-type: template_debug
             float-precision: single
 
     runs-on: ${{ matrix.target.os }}

@@ -1,41 +1,47 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <class name="AmfitrackSensorMeasurement" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
 	<brief_description>
-		A snapshot of an AmfiTrack sensor's status and raw diagnostic fields.
+		A snapshot of an AmfiTrack sensor's status fields.
 	</brief_description>
 	<description>
-		AmfitrackSensorMeasurement is an immutable data holder returned by [method AmfiTrackNode.get_sensor]. It exposes the status and diagnostic fields reported by the sensor.
+		AmfitrackSensorMeasurement is an immutable data holder returned by [method AmfiTrackNode.get_sensor]. It wraps the AMFITRACK SDK's [code]Sensor_Status_t[/code] structure plus the device's calculation ID.
 
-		The pose, IMU and magnetometer values that are part of the underlying sensor packet are exposed separately through [method AmfiTrackNode.get_pose] and [method AmfiTrackNode.get_imu].
+		The pose and IMU values that are part of the underlying sensor packet are exposed separately through [method AmfiTrackNode.get_pose] and [method AmfiTrackNode.get_imu].
 
-		A freshly constructed instance has all fields zeroed, which represents the "no data read yet" state.
+		The tracking-state fields ([member pose_state], [member b_field_status], [member app_state]) are exposed as enums with descriptive names in the editor inspector. A freshly constructed instance has all fields zeroed, which represents the "no data read yet" state.
 	</description>
 	<tutorials>
 	</tutorials>
 	<members>
 		<member name="calculation_id" type="int" setter="set_calculation_id" getter="get_calculation_id" default="0">
-			Calculation / frame identifier assigned by the source.
-		</member>
-		<member name="gpio_state" type="int" setter="set_gpio_state" getter="get_gpio_state" default="0">
-			GPIO state of the sensor (16-bit).
-		</member>
-		<member name="metal_distortion" type="int" setter="set_metal_distortion" getter="get_metal_distortion" default="0">
-			Metal distortion estimate, from 0 (most distortion) to 255 (least distortion).
+			Calculation / frame identifier assigned by the device.
 		</member>
 		<member name="rssi" type="int" setter="set_rssi" getter="get_rssi" default="0">
-			Received signal strength indicator (signed, in dB).
+			Received signal strength indicator, in dBm.
 		</member>
-		<member name="sensor_state" type="int" setter="set_sensor_state" getter="get_sensor_state" default="0">
-			Current sensor state. See the AmfiTrack C++ SDK [code]SensorState[/code] reference for values.
+		<member name="temperature" type="float" setter="set_temperature" getter="get_temperature" default="0.0">
+			Source temperature in degrees Celsius.
 		</member>
-		<member name="sensor_status" type="int" setter="set_sensor_status" getter="get_sensor_status" default="0">
-			Sensor status flags. See the AmfiTrack C++ SDK [code]sensorStatus[/code] reference for bit meanings.
+		<member name="field_quality" type="int" setter="set_field_quality" getter="get_field_quality" default="0">
+			Field quality in percent (0-100).
 		</member>
-		<member name="source_id" type="int" setter="set_source_id" getter="get_source_id" default="0">
-			ID of the source the sensor last received data from.
+		<member name="battery_soc" type="int" setter="set_battery_soc" getter="get_battery_soc" default="0">
+			Battery state of charge in percent (0-100).
 		</member>
-		<member name="temperature_raw" type="int" setter="set_temperature_raw" getter="get_temperature_raw" default="0">
-			Raw magnetometer temperature. Convert with [code]temperature_raw / 2.0 - 30.0[/code] to get degrees C (valid range approx. -30 to 97.5 C).
+		<member name="battery_charging" type="bool" setter="set_battery_charging" getter="get_battery_charging" default="false">
+			[code]true[/code] if the battery is currently charging.
+		</member>
+		<member name="source_connected" type="bool" setter="set_source_connected" getter="get_source_connected" default="false">
+			[code]true[/code] if a source is connected to the sensor.
+		</member>
+		<member name="pose_state" type="int" setter="set_pose_state" getter="get_pose_state" enum="No Tracking,Tracking,Uncertain Tracking,Potential Startup Position,Awaiting Lock,Finding Hemisphere,PLL Calibration NPA,PLL Calibration PA,Verifying Hemisphere" is_bitfield="false" default="0">
+			Current pose tracking state of the sensor. See the AMFITRACK SDK [code]PoseState_t[/code] reference.
+		</member>
+		<member name="b_field_status" type="int" setter="set_b_field_status" getter="get_b_field_status" enum="Tracking,Uncertain Tracking,No Tracking,Too Low,Too High,Source Coil Defect,Sensor Coil Defect" is_bitfield="false" default="0">
+			Magnetic field tracking status. See the AMFITRACK SDK [code]BFieldStatus_t[/code] reference.
+		</member>
+		<member name="app_state" type="int" setter="set_app_state" getter="get_app_state" enum="Power Up,Initialize,Running,Charging,Power Down,Firmware Update" is_bitfield="false" default="0">
+			Firmware application state reported by the device. See the AMFITRACK SDK [code]AppState_t[/code] reference.
 		</member>
 	</members>
 </class>
