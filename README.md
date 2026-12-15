@@ -5,9 +5,7 @@ A native **Godot 4 GDExtension** wrapper for the **AmfiTrack C++ SDK**, providin
 This extension exposes the functionality of the AmfiTrack SDK through a Godot-friendly API, making it easy to use real-time tracking data in games, simulations, virtual reality experiences, and research applications.
 
 ## Features
-
-- ✅ Native GDExtension implementation for Godot 4.x
-- ✅ Direct integration with the AmfiTrack C++ SDK (current, non-deprecated API)
+- ✅ Direct integration with the AmfiTrack C++ SDK 
 - ✅ Simple and intuitive Godot API
 - ✅ Real-time movement and tracking data
 - ✅ Tracking-state signals (`tracking_lost` / `tracking_recovered`)
@@ -29,8 +27,6 @@ This extension exposes the functionality of the AmfiTrack SDK through a Godot-fr
 
 - Windows (x86_64, x86_32)
 - Linux (x86_64; requires `libudev` development files)
-
-macOS is not currently supported: the AMFITRACK SDK's HIDAPI backend builds, but the macOS toolchain chain (Apple libc++ `<format>` assert under C++20, CoreFoundation/IOKit framework linking) has proven unreliable. Contributions welcome.
 
 ## Dependencies
 
