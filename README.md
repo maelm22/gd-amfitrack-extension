@@ -54,12 +54,6 @@ Common variations:
 scons platform=linux arch=x86_64 target=template_release
 ```
 
-The built library is written to `bin/<platform>/` and copied into `project/bin/<platform>/` so the bundled demo project picks it up automatically.
-
-A CMake build is also available (`cmake -B build && cmake --build build`), but SCons is the primary and tested path.
-
-> **Note:** the project builds as C++17, which is godot-cpp's default; nothing in the extension, the SDK, or godot-cpp requires C++20.
-
 ## Usage
 
 1. Add an **AmfiTrackOrigin** node as the root (or parent) of your tracking setup. It owns the SDK session: the first origin to enter the tree initializes the SDK and starts its background thread; when the last origin leaves the tree (game stopped, scene changed), the thread is joined and USB handles are closed.
